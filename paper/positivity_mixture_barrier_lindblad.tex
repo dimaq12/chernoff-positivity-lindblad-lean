@@ -1,0 +1,409 @@
+\documentclass[11pt]{amsart}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{enumitem}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=green!40!black,urlcolor=blue!60!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\DeclareUrlCommand\lean{\urlstyle{tt}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\dd}{\,\mathrm{d}}
+\newcommand{\cH}{\mathcal{H}}
+\newcommand{\cD}{\mathcal{D}}
+\newcommand{\cL}{\mathcal{L}}
+\newcommand{\Hq}{\widehat{H}}
+\newcommand{\Dq}{\widehat{D}}
+\newcommand{\avg}[1]{\langle #1\rangle}
+\DeclareMathOperator{\tr}{tr}
+
+\title[A sharp order barrier for mixtures of positive splittings]{A sharp order barrier for convex mixtures of positive splittings, with a qubit Lindblad example}
+
+\author{Dmitry Serikov}
+\email{dmitry.serikoff@gmail.com}
+\urladdr{https://github.com/dimaq12/chernoff-approximations-lean}
+\date{December 2026}
+
+\begin{document}
+\emergencystretch=3em
+
+\begin{abstract}
+It is well known (Sheng, Suzuki, Goldman--Kaper, Blanes--Casas) that a composition $e^{a_0\tau A}e^{b_0\tau B}\cdots e^{a_{m-1}\tau A}e^{b_{m-1}\tau B}$ with all $b_i\ge0$ cannot approximate $e^{\tau(A+B)}$ to order three. It is also frequently stated, with a reference to the single-composition theorem, that convex combinations of such compositions cannot reach order three either. Averaging can raise the order (the mean of $e^{\tau A}e^{\tau B}$ and $e^{\tau B}e^{\tau A}$ is of second order), so the second statement needs an argument of its own. We give one, in quantitative form. The cubic functional of Blanes and Casas, which we write as a sum of integrals over a staircase, is affine in the word coefficients of the composition; hence it can be averaged over a mixture. If every composition in the mixture is normalized ($\sum a_i=\sum b_i=1$) and has at most $k$ slots with $b_i>0$ and arbitrary real $a_i$, the averaged third-order defect is at least $1/(12k^2)$. The constant is sharp: equality holds exactly when every component with positive weight is, after merging consecutive $A$-factors, the $k$-fold Strang composition. For completely positive product formulas for a Lindblad generator $\cL=\cH+\cD$, with unitary steps $e^{a\tau\cH}$ ($a\in\R$) and dissipative steps $e^{b\tau\cD}$ ($b\ge0$), this gives an explicit lower bound for the local error. For a driven, damped qubit we show that every convex mixture of normalized compositions with at most $k$ dissipative steps per component has trace-norm local error at least $\sqrt2\,\tau^3/(108k^2)$ for $0<\tau\le 1/(20k^2\Lambda^4)$, where $\Lambda$ depends only on the total backward and forward Hamiltonian time. The algebraic part of these results (the cubic identity, the sharp bound, the equality case, the mixture theorem and the qubit coefficient identity) is formalized in Lean~4 with Mathlib. The identification of word sums with Taylor coefficients and the remainder estimate are proved on paper.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+Let $A$ and $B$ be generators of two semigroups and consider the compositions
+\begin{equation}\label{eq:composition}
+S(\tau)=e^{a_0\tau A}e^{b_0\tau B}e^{a_1\tau A}e^{b_1\tau B}\cdots e^{a_{m-1}\tau A}e^{b_{m-1}\tau B},\qquad \sum_{i<m}a_i=\sum_{i<m}b_i=1,
+\end{equation}
+as approximations of $e^{\tau(A+B)}$ (see \cite{McLachlanQuispel2002,BlanesCasasMurua2024} for surveys of splitting methods). When $B$ generates only a semigroup (a diffusion, a dissipator, a Markov generator), the factors $e^{b_i\tau B}$ make sense, or preserve positivity, only for $b_i\ge0$. The classical order barrier states that \eqref{eq:composition} with $b_i\ge0$ for all $i$ cannot be of order three; if in addition all $a_i\ge0$, Sheng \cite{Sheng1989} and Suzuki \cite{Suzuki1991} proved it in this form, and Goldman and Kaper \cite{GoldmanKaper1996} showed that negative coefficients are needed for both operators. A short proof is due to Blanes and Casas \cite{BlanesCasas2005}; it is reproduced in the survey of Blanes, Casas and Murua \cite[\S2.6, eq.~(2.56)]{BlanesCasasMurua2024}. They introduce the cubic sum
+\[
+w_3=\sum_j\bigl(\alpha_{2j-1}^3+\alpha_{2j}^3\bigr)
+\]
+of auxiliary coefficients $\alpha$ with $b_j=\alpha_{2j-1}+\alpha_{2j}$, observe that any scheme of order at least three satisfies $w_3=0$, and conclude from the implication $x^3+y^3<0\Rightarrow x+y<0$ that some $b_j$ is negative. Chin \cite[\S II, eq.~(2.26)]{Chin2005PRE} gave a quantitative lower bound for the error coefficient of a single composition with positive coefficients.
+
+The present paper is about \emph{convex mixtures}
+\begin{equation}\label{eq:mixture}
+\Phi(\tau)=\sum_{r<K}w_r\,S_r(\tau),\qquad w_r\ge0,\quad \sum_{r<K}w_r=1,
+\end{equation}
+of compositions of the form \eqref{eq:composition}. Such mixtures are the deterministic counterpart of randomized product formulas \cite{Campbell2019,ChildsOstranderSu2019,ChenHuangKuengTropp2021}, and when $A$ and $B$ generate positive or completely positive semigroups they inherit this property, which signed combinations do not. The statement that convex mixtures of forward compositions cannot be of order three appears repeatedly in the literature, always justified by the single-composition theorem. Chin writes, for multi-product splittings $\sum_k c_k\prod_i e^{a_{k,i}\tau A}e^{b_{k,i}\tau B}$, that ``if $\{a_{k,i},b_{k,i}\}$ were to be positive, then by Sheng's theorem, any such individual product can at most be second order and some coefficients $c_k$ must be negative'' \cite[p.~2]{Chin2010MPS}; essentially the same sentence appears in \cite[\S9.1.2]{BlanesCasasMurua2024}, and similar remarks are made in \cite{ChildsWiebe2012,Faehrmann2022}. For Lindblad dynamics, Childs and Li note that product formulas of order three and higher must include negative coefficients, so that higher-order product formulas cannot be used for Lindbladians \cite{ChildsLi2016}, and backward-in-time steps beyond second order are pointed out in \cite{DingLiLin2024} (see also \cite{CaoLu2025}).
+
+The single-composition theorem does not imply the statement for mixtures. The mixture $\tfrac12(e^{\tau A}e^{\tau B}+e^{\tau B}e^{\tau A})$ is of order two although each component is of order one: averaging cancels the second-order error, and it is not obvious a priori that it cannot cancel the third-order error as well. We have not found a proof for mixtures in the sources listed above or in the literature citing \cite{BlanesCasas2005}. (We were not able to consult the printed texts of \cite{BlanesCasas2005} and \cite{BlanesCasas2006Comment}; our account of the argument of \cite{BlanesCasas2005} follows its reproduction in \cite{BlanesCasasMurua2024}.)
+
+\subsection*{Results}
+Write $c_i=a_0+\dots+a_i$ and $Y_i=b_0+\dots+b_{i-1}$, and let
+\begin{equation}\label{eq:defect}
+\Delta(a,b)=\sum_{i<m}b_ic_i^2+\sum_{i<m}a_i(1-Y_i)^2-2\sum_{i<m}b_ic_i+\frac13 .
+\end{equation}
+This number is a fixed linear combination of the word coefficients of $AB$, $AAB$ and $ABB$ in the expansion of $S(\tau)$ minus their exact values (Section~\ref{sec:words}), so it vanishes for every scheme of order three, and its average over a mixture is the same combination of the averaged coefficients. Our first result is a sharp lower bound for $\Delta$, with the equality case.
+
+\begin{theorem}\label{thm:A}
+Let $b_i\ge0$, $a_i\in\R$, $\sum a_i=\sum b_i=1$, and let $k=\#\{i<m:\ b_i>0\}$. Then
+\[
+\Delta(a,b)-\frac1{12k^2}=\frac14\sum_{i<m}b_i(\beta_i-\gamma_i)^2+\frac1{12}\sum_{i:\,b_i>0}\Bigl(b_i-\frac1k\Bigr)^2\Bigl(b_i+\frac2k\Bigr)\ \ge 0,
+\]
+where $\beta_i=c_i-Y_i$ and $\gamma_i=Y_{i+1}-c_i$. Equality $\Delta=1/(12k^2)$ holds if and only if every active slot $i$ (that is, $b_i>0$) has $b_i=1/k$ and $c_i=(2j+1)/(2k)$, where $j$ is the number of active slots before $i$; equivalently, after merging the consecutive $A$-factors separated by slots with $b_i=0$, the composition is the $k$-fold Strang composition \cite{Strang1968}
+\begin{equation}\label{eq:kstrang}
+e^{\frac{\tau}{2k}A}e^{\frac{\tau}{k}B}e^{\frac{\tau}{k}A}e^{\frac{\tau}{k}B}\cdots e^{\frac{\tau}{k}A}e^{\frac{\tau}{k}B}e^{\frac{\tau}{2k}A}.
+\end{equation}
+\end{theorem}
+
+The decomposition $\Delta=\frac13\sum_i(\beta_i^3+\gamma_i^3)$ is, after relabelling, the identity $\Delta=\frac13w_3$; what we add is the quantitative use of the elementary factorization $\frac13(\beta^3+\gamma^3)=\frac1{12}(\beta+\gamma)^3+\frac14(\beta+\gamma)(\beta-\gamma)^2$, the use of the number $k$ of active slots rather than the number of slots (for the Strang composition \eqref{eq:kstrang} the trailing $A$-step occupies a slot with $b=0$), and the equality case. Because $\Delta$ is affine in the word coefficients, Theorem~\ref{thm:A} passes to mixtures.
+
+\begin{theorem}\label{thm:B}
+Let $\Phi$ be a convex mixture \eqref{eq:mixture} of compositions with $b_{r,i}\ge0$, $a_{r,i}\in\R$, each normalized and with at most $k$ active slots. Then $\avg{\Delta}=\sum_rw_r\Delta(a_r,b_r)\ge1/(12k^2)$, and equality holds if and only if every component with $w_r>0$ has exactly $k$ active slots and is the $k$-fold Strang composition in the sense of Theorem~\ref{thm:A}. In particular, in terms of the averaged residuals $\bar e_1=\avg{c(AB)}-\frac12$, $\bar e_2=\avg{c(AAB)}-\frac16$, $\bar e_3=\avg{c(ABB)}-\frac16$,
+\[
+\abs{\bar e_1}+\abs{\bar e_2}+\abs{\bar e_3}\ \ge\ \frac{1}{24k^2},
+\]
+so that no such mixture satisfies the order conditions for order three.
+\end{theorem}
+
+The sign restrictions are essential in an exact sense: with signed weights $w_r$ every order is attainable by extrapolation \cite{Chin2010MPS,ChildsWiebe2012}, and with complex coefficients high order is possible for analytic semigroups \cite{HansenOstermann2009BIT,CastellaChartierDescombesVilmart2009,BCCM2013}. On the other hand, no sign restriction is imposed on the $a_{r,i}$.
+
+In Section~\ref{sec:lindblad} we apply the theorem to completely positive product formulas for a Lindblad generator $\cL=\cH+\cD$ \cite{Lindblad1976,GKS1976}, where $\cH=-i[H,\cdot\,]$ generates a group of unitary conjugations, so that $e^{a\tau\cH}$ is completely positive and trace preserving for every real $a$, while $e^{b\tau\cD}$ is a quantum channel for $b\ge0$. Theorem~\ref{thm:B} identifies the second and third Taylor coefficients of the error of every mixture of such products in terms of $\bar e_1,\bar e_2,\bar e_3$ (Proposition~\ref{prop:residual}). For a qubit with Rabi drive and amplitude damping we construct a state $\rho_0$ and a linear functional that detect the combination $\avg\Delta$ exactly, and deduce an explicit lower bound $\sqrt2\,\tau^3/(108k^2)$ for the trace-norm local error of every such mixture, uniformly over mixtures with bounded total Hamiltonian time (Theorem~\ref{thm:qubit}). This is a lower bound of the type obtained by Hahn, Hartung, Burgarth, Facchi and Yuasa for unitary Trotter formulas \cite{HahnEtAl2025LowerTrotter}, here for mixtures and in the presence of dissipation.
+
+Section~\ref{sec:outside} discusses schemes outside the splitting class, with attributions: commutator-corrected positive splittings \cite{Chin1997,Chin2007Forward,AuzingerHofstaetterKoch2019}, Kraus-type completely positive schemes \cite{SteinbachGarrawayKnight1995,CaoLu2025,AppeloCheng2024,RobinRouchonSellem2025}, and random-unitary channels \cite{KummererMaassen1987,GoughOrlovSakbaevSmolyanov2022LLN,KalmetevOrlovSakbaev2023}. Some of these constructions are formalized in Lean in the same library, and we use them only as illustrations.
+
+\subsection*{Formalization}
+The algebraic content of Theorems~\ref{thm:A} and~\ref{thm:B}, the residual identities of Lemma~\ref{lem:residual}, and the qubit identity of Theorem~\ref{thm:qubit}(i) are formalized in Lean~4 (toolchain \texttt{leanprover/lean4:v4.36.0}, Mathlib) in the module \lean{ChernoffProductNotes.PositivityMixtureStrangSharpnessAndLindbladBarrier} of the library \texttt{ChernoffProductNotes}, which builds on the earlier module \lean{ChernoffProductNotes.ChernoffPositivityOrderBarrier}. The latter contains the staircase identity and the weaker bound $\Delta\ge1/(12m^2)$ in terms of the number $m$ of slots. The following steps are proved on paper only: the identification of the word sums with the Taylor coefficients of products of exponentials (Lemma~\ref{lem:words}), the remainder estimate and the small-$\tau$ bound of Theorem~\ref{thm:qubit}(ii), the general nondegeneracy statement of Proposition~\ref{prop:nondeg}, and the extension to infinite mixtures in Remark~\ref{rem:measure}. The correspondence between statements and Lean declarations is listed in Appendix~\ref{app:lean}.
+
+\section{Word coefficients of compositions and mixtures}\label{sec:words}
+
+Throughout, $A$ and $B$ are elements of a real (or complex) Banach algebra; for the Lindblad application it suffices to take matrices. The product \eqref{eq:composition} is an entire function of $\tau$,
+\[
+S(\tau)=\sum_{n\ge0}\tau^nS_n,\qquad S_n=\sum_{\abs w=n}c(w)\,w,
+\]
+where $w$ ranges over words in the letters $A,B$, read as operator products in the order in which they appear, and $c(w)$ depends only on $(a,b)$. The exact flow has $e^{\tau(A+B)}=\sum_n\tau^n(A+B)^n/n!$, so that every word of length $n$ has coefficient $1/n!$.
+
+\begin{lemma}\label{lem:words}
+For a normalized composition \eqref{eq:composition},
+\begin{gather*}
+c(A)=c(B)=1,\qquad c(AA)=c(BB)=\tfrac12,\qquad c(AB)=\sum_ib_ic_i,\qquad c(BA)=\sum_ib_i(1-c_i),\\
+c(AAB)=\tfrac12\sum_ib_ic_i^2,\quad c(ABA)=\sum_ib_ic_i(1-c_i),\quad c(BAA)=\tfrac12\sum_ib_i(1-c_i)^2,\\
+c(ABB)=\tfrac12\sum_ia_i(1-Y_i)^2,\quad c(BAB)=\sum_ia_iY_i(1-Y_i),\quad c(BBA)=\tfrac12\sum_ia_iY_i^2,
+\end{gather*}
+and $c(AAA)=c(BBB)=\frac16$.
+\end{lemma}
+
+\begin{proof}
+Label the $2m$ factors of \eqref{eq:composition} from left to right; the $A$-factor of slot $i$ precedes the $B$-factor of slot $j$ if and only if $i\le j$. Expanding each exponential, the coefficient of a word $x_1\cdots x_n$ is the sum, over order-preserving assignments of the letters of the word to factors carrying that letter, of the products of the corresponding times, divided by $\nu!$ whenever $\nu$ consecutive letters are assigned to the same factor. For $AB$ this gives $\sum_{i\le j}a_ib_j=\sum_jb_jc_j$. For $AAB$, the two $A$'s are taken from slots $i\le i'\le j$, and $\sum_{i<i'\le j}a_ia_{i'}+\frac12\sum_{i\le j}a_i^2=\frac12c_j^2$. For $ABA$ the first $A$ comes from a slot $i\le j$ and the second from a slot $i'>j$, which gives $c_j(1-c_j)$ for each $j$. The remaining words are treated in the same way, with $1-Y_i=\sum_{j\ge i}b_j$ the total $B$-time to the right of the $A$-factor of slot $i$ and $Y_i$ the $B$-time to its left. Finally, the words $A^n$ only receive contributions from the $A$-factors, whose product is $e^{\tau(\sum a_i)A}$.
+\end{proof}
+
+Lemma~\ref{lem:words} is the only place where the analytic structure of $S(\tau)$ enters; in Lean the right-hand sides are taken as definitions (\lean{cAB}, \lean{cAAB}, \lean{cABB} and their companions), and the composition is represented by its word sums \lean{secondWordSum} and \lean{thirdWordSum}.
+
+Put
+\[
+e_1=c(AB)-\tfrac12,\qquad e_2=c(AAB)-\tfrac16,\qquad e_3=c(ABB)-\tfrac16 .
+\]
+
+\begin{lemma}\label{lem:residual}
+For a normalized composition, in any $\R$-algebra containing $A$ and $B$,
+\begin{align*}
+S_2-\tfrac12(A+B)^2&=e_1\,[A,B],\\
+S_3-\tfrac16(A+B)^3&=e_2\,[A,[A,B]]+e_3\,[B,[B,A]]+e_1\,(ABA-BAA+BAB-BBA).
+\end{align*}
+Moreover $\Delta(a,b)=2(e_2+e_3-e_1)$.
+\end{lemma}
+
+\begin{proof}
+From the formulas of Lemma~\ref{lem:words} and $\sum a_i=\sum b_i=1$,
+\[
+c(BA)=1-c(AB),\quad c(ABA)=c(AB)-2c(AAB),\quad c(BAA)=\tfrac12-c(AB)+c(AAB).
+\]
+For the words with two $B$'s we use the exchange identity $\sum_ia_i(1-Y_i)=\sum_{i\le j}a_ib_j=\sum_jb_jc_j$, which gives
+\[
+c(BAB)=c(AB)-2c(ABB),\qquad c(BBA)=\tfrac12-c(AB)+c(ABB).
+\]
+Substituting these expressions and expanding $(A+B)^2$ and $(A+B)^3$ into words gives the two identities, since $[A,[A,B]]=AAB-2ABA+BAA$ and $[B,[B,A]]=ABB-2BAB+BBA$. The last statement is immediate from \eqref{eq:defect}.
+\end{proof}
+
+The relations in the proof are the shuffle relations $c(A)c(AB)=2c(AAB)+c(ABA)$, $c(B)c(AB)=2c(ABB)+c(BAB)$ satisfied by the coefficients of any product of exponentials. They are \emph{linear} once $c(A)=c(B)=1$, and therefore also hold for the averaged coefficients of a mixture \eqref{eq:mixture}. Consequently, if $\bar e_1,\bar e_2,\bar e_3$ denote the $w$-averages of $e_1,e_2,e_3$, then
+\begin{equation}\label{eq:mixture-residual}
+\Phi(\tau)-e^{\tau(A+B)}=\tau^2\,\bar e_1[A,B]+\tau^3\bigl(\bar e_2[A,[A,B]]+\bar e_3[B,[B,A]]+\bar e_1M\bigr)+O(\tau^4),
+\end{equation}
+with $M=ABA-BAA+BAB-BBA$, and $\avg\Delta=2(\bar e_2+\bar e_3-\bar e_1)$. In the free algebra generated by $A$ and $B$ the brackets $[A,B]$, $[A,[A,B]]$, $[B,[B,A]]$ are linearly independent, and $\Phi$ is of order three (that is, $\Phi(\tau)-e^{\tau(A+B)}=O(\tau^4)$ for all $A,B$) if and only if $\bar e_1=\bar e_2=\bar e_3=0$. In that case $\avg\Delta=0$.
+
+\section{The cubic functional and the sharp constant}\label{sec:single}
+
+\begin{lemma}[Staircase identity]\label{lem:staircase}
+For a normalized composition,
+\[
+\Delta(a,b)=\sum_{i<m}\int_{Y_i}^{Y_{i+1}}(c_i-y)^2\dd y=\frac13\sum_{i<m}\bigl(\beta_i^3+\gamma_i^3\bigr),\qquad \beta_i=c_i-Y_i,\ \gamma_i=Y_{i+1}-c_i .
+\]
+\end{lemma}
+
+\begin{proof}
+The second equality is the evaluation of the integral. For the first, $\int_{Y_i}^{Y_{i+1}}(c_i-y)^2\dd y=b_ic_i^2-c_i(Y_{i+1}^2-Y_i^2)+\frac13(Y_{i+1}^3-Y_i^3)$, and $\sum_i(Y_{i+1}^3-Y_i^3)=1$. Summation by parts, with $c_{m-1}=Y_m=1$, $Y_0=0$ and $c_i-c_{i-1}=a_i$, gives $\sum_ic_i(Y_{i+1}^2-Y_i^2)=1-\sum_ia_iY_i^2$. On the other hand $\sum_ia_iY_i+\sum_ib_ic_i=\sum_{i,j}a_ib_j=1$, so
+\[
+\sum_ia_i(1-Y_i)^2-2\sum_ib_ic_i=1-2\sum_ia_iY_i+\sum_ia_iY_i^2-2\sum_ib_ic_i=\sum_ia_iY_i^2-1 .
+\]
+Comparing the two expressions proves the identity.
+\end{proof}
+
+The staircase is the graph of the non-decreasing step function on $[0,1]$ that equals $c_i$ on $[Y_i,Y_{i+1})$; the identity says that $\Delta$ is the squared $L^2$ distance between this step function and the diagonal, with the convention that the slot $i$ contributes the two half-steps $\beta_i$ and $\gamma_i$ to the left and to the right of $c_i$. In the notation of \cite[eq.~(2.56)]{BlanesCasasMurua2024}, the numbers $\beta_i,\gamma_i$ play the role of the coefficients $\alpha$: indeed $b_i=\beta_i+\gamma_i$ and $a_{i+1}=\gamma_i+\beta_{i+1}$, so that $3\Delta$ is the functional $w_3$ of Blanes and Casas, up to the labelling of indices. Lemma~\ref{lem:staircase} is formalized as \lean{thirdDefect_eq_sum_stairIntegral} (in the earlier module) and \lean{stairIntegral_eq_cube_sum}.
+
+\begin{lemma}\label{lem:cubic}
+For real $\beta,\gamma$,
+\[
+\frac{\beta^3+\gamma^3}{3}=\frac{(\beta+\gamma)^3}{12}+\frac{(\beta+\gamma)(\beta-\gamma)^2}{4}.
+\]
+In particular $\beta^3+\gamma^3\ge\frac14(\beta+\gamma)^3$ whenever $\beta+\gamma\ge0$, with equality if and only if $\beta+\gamma=0$ or $\beta=\gamma$.
+\end{lemma}
+
+\begin{proof}
+$\beta^3+\gamma^3=(\beta+\gamma)(\beta^2-\beta\gamma+\gamma^2)$ and $\beta^2-\beta\gamma+\gamma^2=\frac14(\beta+\gamma)^2+\frac34(\beta-\gamma)^2$.
+\end{proof}
+
+The inequality is the quantitative form of the step ``$x^3+y^3<0\Rightarrow x+y<0$'' in the argument of Blanes and Casas.
+
+\begin{lemma}\label{lem:powermean}
+Let $s$ be a finite set with $k=\# s\ge1$, and let $b_i\ge0$, $\sum_{i\in s}b_i=1$. Then
+\[
+\sum_{i\in s}b_i^3-\frac1{k^2}=\sum_{i\in s}\Bigl(b_i-\frac1k\Bigr)^2\Bigl(b_i+\frac2k\Bigr),
+\]
+so $\sum_{i\in s}b_i^3\ge1/k^2$, with equality if and only if $b_i=1/k$ for all $i\in s$.
+\end{lemma}
+
+\begin{proof}
+With $t=1/k$, $(b-t)^2(b+2t)=b^3-3t^2b+2t^3$; summing over $s$ and using $\sum b_i=1$, $kt=1$ gives $\sum b_i^3-3t^2+2t^2$. Each summand on the right is nonnegative, and vanishes only for $b_i=t$ since $b_i+2t>0$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:A}]
+By Lemmas~\ref{lem:staircase} and~\ref{lem:cubic}, and $\beta_i+\gamma_i=b_i$,
+\[
+\Delta=\sum_{i<m}\frac{b_i^3}{12}+\frac14\sum_{i<m}b_i(\beta_i-\gamma_i)^2 .
+\]
+The slots with $b_i=0$ do not contribute to the first sum. Let $s=\{i<m:\ b_i>0\}$, so $\#s=k$; then $k\ge1$ because $\sum b_i=1$, and $\sum_{i\in s}b_i=1$. Lemma~\ref{lem:powermean} applied on $s$ gives the decomposition of $\Delta-1/(12k^2)$. Both sums are sums of nonnegative terms, so $\Delta=1/(12k^2)$ if and only if every term vanishes: $b_i=1/k$ for $i\in s$ and $b_i(\beta_i-\gamma_i)^2=0$ for all $i$, that is, $\beta_i=\gamma_i$ for $i\in s$.
+
+Assume $b_i\in\{0,1/k\}$ for all $i$. Then $Y_i=j/k$, where $j$ is the number of active slots before $i$, and for an active slot the condition $\beta_i=\gamma_i$ reads $2c_i=2Y_i+b_i$, i.e.\ $c_i=(2j+1)/(2k)$. Conversely these conditions give $\beta_i=\gamma_i=1/(2k)$. Under these conditions the total $A$-time before the first active $B$-step is $\frac1{2k}$, between two consecutive active $B$-steps it is $\frac1k$, and after the last one it is $1-\frac{2k-1}{2k}=\frac1{2k}$. Since the slots with $b_i=0$ only split an $A$-step into pieces whose exponentials multiply back, $S(\tau)$ is the product \eqref{eq:kstrang}. Conversely, the $k$-fold Strang composition, written in $k+1$ slots with $a=(\frac1{2k},\frac1k,\dots,\frac1k,\frac1{2k})$ and $b=(\frac1k,\dots,\frac1k,0)$, has $k$ active slots and satisfies the conditions; it is of second order, and $\Delta=1/(12k^2)$.
+\end{proof}
+
+\begin{remark}
+(1) Theorem~\ref{thm:A} is stated in terms of the number $k$ of active slots. The bound $\Delta\ge1/(12m^2)$ in terms of the number $m$ of slots, proved in \lean{thirdDefect_ge_inv} of the earlier module, is weaker: the $k$-fold Strang composition needs $m=k+1$ slots, and the bound in terms of $m$ is never attained. For $k=1,2,3$ the sharp values are $\frac1{12},\frac1{48},\frac1{108}$.
+
+(2) The $a_i$ are arbitrary real numbers: the theorem allows backward steps in the direction of $A$, which is natural when $A$ generates a group (a Hamiltonian, a transport, a unitary conjugation). Only the signs of the $b_i$ matter.
+
+(3) Chin \cite[\S II]{Chin2005PRE} obtained, for a single composition with positive coefficients, the lower bound $\abs{e_{VTV}}\ge\frac1{24}\delta g/(1-\delta g)$ for a third-order error coefficient, where $\delta g=\sum t_i^3$ (in his notation) and the bound comes from a constrained minimization under the lower-order conditions. That bound is not affine in the coefficients of the composition, and does not pass to mixtures in the same way.
+\end{remark}
+
+\section{Convex mixtures}\label{sec:mixtures}
+
+\begin{proof}[Proof of Theorem~\ref{thm:B}]
+Pad all compositions with slots $a=b=0$ to a common length $m$; this changes neither the operators nor $\Delta$ nor the number of active slots. By Lemma~\ref{lem:residual}, $\avg\Delta=\sum_rw_r\Delta_r=2(\bar e_2+\bar e_3-\bar e_1)$. If $k_r\le k$ denotes the number of active slots of $S_r$, Theorem~\ref{thm:A} gives $\Delta_r\ge1/(12k_r^2)\ge1/(12k^2)$, and averaging with $w_r\ge0$, $\sum w_r=1$ gives $\avg\Delta\ge1/(12k^2)$. The triangle inequality then gives $\abs{\bar e_1}+\abs{\bar e_2}+\abs{\bar e_3}\ge\frac12\avg\Delta\ge1/(24k^2)$.
+
+For the equality case, $\avg\Delta-1/(12k^2)=\sum_rw_r\bigl(\Delta_r-1/(12k^2)\bigr)$ is a sum of nonnegative terms, so equality holds if and only if $\Delta_r=1/(12k^2)$ whenever $w_r>0$. For such $r$ we have $1/(12k_r^2)\le\Delta_r=1/(12k^2)$ and $k_r\le k$, hence $k_r=k$, and the equality case of Theorem~\ref{thm:A} applies. The converse is clear.
+\end{proof}
+
+\begin{remark}\label{rem:normalization}
+Normalization is not a restriction for the barrier. If a mixture of compositions with arbitrary step sums is of order at least two in the free algebra, the coefficients of $A$ and $AA$ give $\avg{\sum_ia_{r,i}}=1$ and $\avg{(\sum_ia_{r,i})^2}=1$, so the variance of $\sum_ia_{r,i}$ vanishes and $\sum_ia_{r,i}=1$ whenever $w_r>0$; the coefficients of $B$ and $BB$ give the same for the $b_{r,i}$. Hence every component with positive weight is normalized, and Theorem~\ref{thm:B} shows that no convex mixture of compositions with $b_{r,i}\ge0$ and at most $k$ active slots is of order three, without assuming normalization. Theorem~\ref{thm:qubit}(ii) is stated for normalized compositions as in \eqref{eq:cptp-mixture}.
+\end{remark}
+
+\begin{remark}\label{rem:measure}
+The same argument applies to a probability measure $\mu$ on the set of normalized compositions with at most $k$ active slots (a countable union over the number $m$ of slots of subsets of $\R^{2m}$, with the corresponding Borel structure), provided the word coefficients $c(AB)$, $c(AAB)$, $c(ABB)$ are $\mu$-integrable; since $\abs{c_i}\le\sum_j\abs{a_j}$ and $0\le Y_i\le1$, this holds as soon as $\sum_i\abs{a_i}$ is $\mu$-essentially bounded, whatever the number of slots: $\int\Delta\dd\mu\ge1/(12k^2)$, with equality if and only if $\mu$-almost every composition is the $k$-fold Strang composition. Only finite mixtures are formalized.
+\end{remark}
+
+\begin{remark}
+Theorem~\ref{thm:B} is a statement about the order conditions in the free algebra. For particular operators the third-order term in \eqref{eq:mixture-residual} can vanish by accident, for instance when $[A,[A,B]]=[B,[B,A]]=0$. Quantitative versions require a nondegeneracy assumption; see Proposition~\ref{prop:nondeg}.
+\end{remark}
+
+\begin{remark}
+The same mechanism gives an order barrier for mixtures of Euler-type transport steps $y\mapsto y+\lambda_i\tau b(y)$ for $L=b\,\partial_x$: with nonnegative weights the averaged second-order conditions $\avg{S}=\avg{S^2}=1$, $\avg P=\frac12$, where $S=\sum\lambda_i$ and $P=\sum_{j<i}\lambda_j\lambda_i$, force $\avg{\sum\lambda_i^2}=0$, which is impossible, whereas Richardson extrapolation with weights $2,-1$ satisfies them. This elementary observation is formalized in the earlier module (\lean{euler_mixture_not_second_order}, \lean{richardson_signed_mixture_second_order}).
+\end{remark}
+
+\section{Completely positive product formulas for Lindblad generators}\label{sec:lindblad}
+
+Let $\cL=\cH+\cD$ be a Lindblad generator on the $n\times n$ matrices, with $\cH\rho=-i[H,\rho]$, $H=H^*$, and $\cD\rho=\sum_\mu\bigl(L_\mu\rho L_\mu^*-\frac12\{L_\mu^*L_\mu,\rho\}\bigr)$ \cite{Lindblad1976,GKS1976}. For every real $a$ the map $e^{a\tau\cH}\rho=e^{-ia\tau H}\rho\, e^{ia\tau H}$ is a unitary channel, and $e^{b\tau\cD}$ is completely positive and trace preserving for $b\ge0$ (for $b<0$ it is in general not even positive). Hence every convex mixture
+\begin{equation}\label{eq:cptp-mixture}
+\Phi_\tau=\sum_{r<K}w_r\prod_{i<m}e^{a_{r,i}\tau\cH}e^{b_{r,i}\tau\cD},\qquad w_r\ge0,\ \sum_rw_r=1,\ a_{r,i}\in\R,\ b_{r,i}\ge0,
+\end{equation}
+of normalized compositions is a quantum channel; this class contains the deterministic averages of randomized product formulas with forward dissipative steps. Signed mixtures, as in multi-product formulas \cite{ChildsWiebe2012,LowKliuchnikovWiebe2019,Faehrmann2022}, are not completely positive in general, and higher-order Kraus-type schemes \cite{CaoLu2025,AppeloCheng2024} are not of the form \eqref{eq:cptp-mixture}.
+
+\begin{proposition}\label{prop:residual}
+For every mixture \eqref{eq:cptp-mixture} with at most $k$ active dissipative steps per component,
+\[
+\Phi_\tau-e^{\tau\cL}=\tau^2R_2+\tau^3R_3+O(\tau^4),\qquad R_2=\bar e_1[\cH,\cD],\quad R_3=\bar e_2[\cH,[\cH,\cD]]+\bar e_3[\cD,[\cD,\cH]]+\bar e_1M,
+\]
+with $M=\cH\cD\cH-\cD\cH\cH+\cD\cH\cD-\cD\cD\cH$ and $\bar e_2+\bar e_3-\bar e_1=\frac12\avg\Delta\ge1/(24k^2)$.
+\end{proposition}
+
+\begin{proof}
+This is \eqref{eq:mixture-residual} with $A=\cH$, $B=\cD$, combined with Theorem~\ref{thm:B}.
+\end{proof}
+
+\begin{proposition}\label{prop:nondeg}
+Let $P=[\cH,[\cH,\cD]]\rho_0$ and $Q=[\cD,[\cD,\cH]]\rho_0$ for some $\rho_0$, and suppose that $0$ does not lie on the affine line through $P$ and $Q$, that is, $\kappa=\inf_{x\in\R}\norm{xP+(1-x)Q}>0$ in some norm. Then every second-order mixture \eqref{eq:cptp-mixture} (that is, $\bar e_1=0$) with at most $k$ active dissipative steps per component satisfies $\norm{R_3\rho_0}\ge\kappa/(24k^2)$.
+\end{proposition}
+
+\begin{proof}
+With $\bar e_1=0$ we have $s=\bar e_2+\bar e_3\ge1/(24k^2)>0$ and $R_3\rho_0=s\bigl(xP+(1-x)Q\bigr)$ with $x=\bar e_2/s$.
+\end{proof}
+
+The condition of Proposition~\ref{prop:nondeg} holds, for example, whenever $P$ and $Q$ are linearly independent, or $P=Q\ne0$; the second case occurs in the example below. For mixtures that are not of second order, the term $\tau^2R_2$ has to be taken into account, and a single functional does not suffice in general, because $\tau^2\bar e_1+\tau^3(\cdots)$ may vanish for one particular $\tau$. The following example shows how both terms are controlled.
+
+\subsection{A driven, damped qubit}
+On $2\times2$ matrices let
+\[
+\cH\rho=-\tfrac i4[\sigma_x,\rho],\qquad \cD\rho=4\Bigl(\sigma_-\rho\sigma_+-\tfrac12\{\sigma_+\sigma_-,\rho\}\Bigr),
+\]
+with $\sigma_-=\begin{pmatrix}0&0\\1&0\end{pmatrix}$, $\sigma_+=\sigma_-^*$, and let $\rho_0=\frac12\bigl(I+\frac13(2\sigma_x+2\sigma_y+\sigma_z)\bigr)$, a pure state. In Bloch coordinates $u_k=\frac12\tr(\sigma_k\rho)$, $k=0,1,2,3$ (with $\sigma_0=I$), the generators act by the real matrices
+\[
+\Hq=\begin{pmatrix}0&0&0&0\\0&0&0&0\\0&0&0&-\frac12\\0&0&\frac12&0\end{pmatrix},\qquad
+\Dq=\begin{pmatrix}0&0&0&0\\0&-2&0&0\\0&0&-2&0\\-4&0&0&-4\end{pmatrix},
+\]
+and $\rho_0$ has Bloch vector $u_0=(\frac12,\frac13,\frac13,\frac16)$ (\lean{bloch_rabi}, \lean{bloch_decay}, \lean{bloch_rho0}, \lean{rho0_mul_self}). A direct computation gives
+\begin{gather*}
+X:=[\Hq,\Dq]u_0=\bigl(0,0,\tfrac76,\tfrac13\bigr),\qquad Y:=[\Hq,[\Hq,\Dq]]u_0=Z:=[\Dq,[\Dq,\Hq]]u_0=\bigl(0,0,-\tfrac13,\tfrac23\bigr),\\
+W:=\widehat Mu_0=\bigl(0,0,-\tfrac{13}6,-\tfrac{17}{12}\bigr).
+\end{gather*}
+The parameters $\frac14$ and $4$ were chosen so that $Y=Z$: for the drive $-i\omega[\sigma_x,\cdot\,]$, the damping rate $\gamma$ and this initial state one finds $Y=16(\omega/\gamma)Z$.
+
+\begin{theorem}\label{thm:qubit}
+Let $\Phi_\tau$ be a mixture \eqref{eq:cptp-mixture} for this qubit with at most $k$ active dissipative steps per component, and let $g(u)=-u_2+2u_3$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item The Bloch vectors $R_2u_0$, $R_3u_0$ of the second- and third-order residuals satisfy
+\[
+g(R_3u_0)+2\,g(R_2u_0)=\tfrac56\avg\Delta,\qquad\text{hence}\qquad \abs{g(R_3u_0)}+2\abs{g(R_2u_0)}\ge\frac{5}{72k^2},
+\]
+and $\abs{g(R_3u_0)}\ge 5/(72k^2)$ if $R_2u_0=0$.
+\item Let $A_{\max}=\max_r\sum_i\abs{a_{r,i}}$ and $\Lambda=\frac12A_{\max}+4\sqrt2$. Then for $0<\tau\le1/(20k^2\Lambda^4)$,
+\[
+\norm{\Phi_\tau(\rho_0)-e^{\tau\cL}\rho_0}_1\ \ge\ \norm{\Phi_\tau(\rho_0)-e^{\tau\cL}\rho_0}_2\ \ge\ \frac{\sqrt2\,\tau^3}{108\,k^2}.
+\]
+\end{enumerate}
+\end{theorem}
+
+Part (i) is formalized as \lean{qubit_gksl_mixture_word_residual_lower_bound}, with $R_2u_0$ and $R_3u_0$ given by the averaged word sums of Lemma~\ref{lem:residual}; part (ii) is proved on paper. Since the diamond norm of $\Phi_\tau-e^{\tau\cL}$ is at least the trace norm of its value at $\rho_0$, part (ii) also bounds the diamond-norm local error from below.
+
+\begin{proof}
+(i) By Lemma~\ref{lem:residual} and the linearity of the residuals in the coefficients, $R_2u_0=\bar e_1X$ and $R_3u_0=\bar e_2Y+\bar e_3Z+\bar e_1W$. Now $g(X)=-\frac12$, $g(Y)=g(Z)=\frac53$ and $g(W)=-\frac23$, so
+\[
+g(R_3u_0)+2g(R_2u_0)=\tfrac53(\bar e_2+\bar e_3)-\tfrac23\bar e_1-\bar e_1=\tfrac53(\bar e_2+\bar e_3-\bar e_1)=\tfrac56\avg\Delta,
+\]
+and Theorem~\ref{thm:B} gives $\avg\Delta\ge1/(12k^2)$.
+
+(ii) We use the Euclidean norm $\abs{\cdot}$ on $\R^4$ and the induced operator norm. Then $\norm{\Hq}=\frac12$ and $\norm{\Dq}=4\sqrt2$ (the only non-trivial block acts on $(u_0,u_3)$ by $\begin{pmatrix}0&0\\-4&-4\end{pmatrix}$). For a component $S_r(\tau)=\prod_ie^{a_{r,i}\tau\Hq}e^{b_{r,i}\tau\Dq}=\sum_n\tau^nS_{r,n}$, expanding every exponential shows that $\norm{S_{r,n}}$ is at most the $n$-th Taylor coefficient of $\prod_ie^{\tau\abs{a_{r,i}}\norm{\Hq}}e^{\tau b_{r,i}\norm{\Dq}}=e^{\tau\Lambda_r}$, where $\Lambda_r=\frac12\sum_i\abs{a_{r,i}}+4\sqrt2\le\Lambda$; thus $\norm{S_{r,n}}\le\Lambda^n/n!$. Likewise $\norm{(\Hq+\Dq)^n/n!}\le\Lambda^n/n!$, because $\sum_i\abs{a_{r,i}}\ge1$. The error $E(\tau)=\sum_rw_rS_r(\tau)-e^{\tau(\Hq+\Dq)}=\sum_n\tau^nE_n$ has $E_0=E_1=0$, $E_2u_0=R_2u_0$, $E_3u_0=R_3u_0$, and $\norm{E_n}\le2\Lambda^n/n!$. Since $\abs{u_0}=1/\sqrt2$, for $\tau\Lambda\le1$,
+\begin{equation}\label{eq:tail}
+\Bigl\lvert\sum_{n\ge4}\tau^nE_nu_0\Bigr\rvert\le\frac{2}{\sqrt2}\sum_{n\ge4}\frac{(\tau\Lambda)^n}{n!}\le\frac{(\tau\Lambda)^4e^{\tau\Lambda}}{12\sqrt2}\le\frac{\tau^4\Lambda^4}{4\sqrt2}.
+\end{equation}
+
+Next we bound $V=\tau^2R_2u_0+\tau^3R_3u_0$ from below. Since $X$ and $Y$ are linearly independent, write $W=w_XX+w_YY$; solving gives $w_X=-\frac{69}{32}$, $w_Y=-\frac{67}{64}$. With $s=\bar e_2+\bar e_3$ and $Y=Z$,
+\[
+V=\alpha X+\beta Y,\qquad \alpha=\bar e_1\tau^2(1+w_X\tau),\qquad \beta=\tau^3(s+w_Y\bar e_1).
+\]
+The functionals $p(u)=\frac34u_2+\frac38u_3$ and $q(u)=-\frac38u_2+\frac{21}{16}u_3$ satisfy $p(X)=q(Y)=1$, $p(Y)=q(X)=0$, and their Euclidean norms are $\frac38\sqrt5$ and $\frac1{16}\sqrt{477}$, whose sum is less than $\frac94$. Hence $\abs\alpha+\abs\beta=\abs{p(V)}+\abs{q(V)}\le\frac94\abs V$. For $0<\tau\le\frac15$ we have $\abs{w_X}\tau\le\frac12$, so $\abs{\bar e_1}\le2\abs\alpha/\tau^2$, and since $1+w_Y=-\frac3{64}$,
+\[
+\tau^3(s-\bar e_1)=\beta-\tau^3\bar e_1(1+w_Y)\le\abs\beta+\tfrac{3}{32}\tau\abs\alpha\le\abs\alpha+\abs\beta .
+\]
+By Theorem~\ref{thm:B}, $s-\bar e_1=\frac12\avg\Delta\ge1/(24k^2)$, and therefore $\abs V\ge\frac49\cdot\frac{\tau^3}{24k^2}=\frac{\tau^3}{54k^2}$.
+
+Finally, $\Lambda\ge4\sqrt2>5$, so $\tau\le1/(20k^2\Lambda^4)$ implies $\tau\le\frac15$, $\tau\Lambda\le1$, and $\tau^4\Lambda^4/(4\sqrt2)\le\tau^3/(80\sqrt2\,k^2)\le\tau^3/(108k^2)$. With \eqref{eq:tail}, the Bloch vector $u(\tau)$ of $\Phi_\tau(\rho_0)-e^{\tau\cL}\rho_0$ satisfies $\abs{u(\tau)}\ge\frac{\tau^3}{54k^2}-\frac{\tau^3}{108k^2}=\frac{\tau^3}{108k^2}$. For a traceless Hermitian $2\times2$ matrix $N=\sum_{k\ge1}u_k\sigma_k$ one has $\norm N_2^2=\tr N^2=2\abs u^2$, and $\norm N_1\ge\norm N_2$. This proves (ii).
+\end{proof}
+
+\begin{remark}
+The constants in (ii) are not optimized; the point is that the lower bound is uniform over all mixtures with a given bound on the total Hamiltonian time $\sum_i\abs{a_{r,i}}$ and a given number of dissipative steps. Some bound on $\sum_i\abs{a_{r,i}}$ is needed for a uniform statement, since the remainder in \eqref{eq:tail} grows with it.
+\end{remark}
+
+\begin{remark}
+In the unitary setting, where every step may be taken with either sign, randomization is known to improve the accuracy of product formulas \cite{ChildsOstranderSu2019,ChoBerryHsieh2024}; for Lindblad dynamics, randomized methods are developed, for instance, in \cite{ChenLiLuYing2025}. Theorem~\ref{thm:B} and Theorem~\ref{thm:qubit} concern the regime where the dissipative steps must run forward in time, and they apply to mixtures with arbitrary weights and arbitrary real Hamiltonian steps.
+\end{remark}
+
+\section{Schemes outside the splitting class}\label{sec:outside}
+
+The barrier concerns compositions of the flows of $A$ and $B$ alone. We collect some constructions that avoid it, in each case by leaving this class; none of them is new here, and the Lean formalizations quoted below serve only as checked illustrations.
+
+\subsection*{Commutator-corrected positive splittings}
+Chin's scheme 4A \cite{Chin1997} (restated in \cite[eqs.~(2.4)--(2.5)]{Chin2007Forward}) uses the positive weights $\frac16,\frac12,\frac23,\frac12,\frac16$ and the corrected middle exponent $V+\frac{\tau^2}{48}[V,[T,V]]$; it is of fourth order. In Lean, the bound $\norm{S_{\mathrm{Chin}}(\tau)-e^{\tau(T+V)}}\le C\tau^5$ for $0\le\tau\le1$ in an arbitrary Banach algebra is \lean{ChernoffProductNotes.CarnotChin.chin_positive_fourth_order_splitting}. Auzinger, Hofst\"atter and Koch \cite{AuzingerHofstaetterKoch2019} proved that generalized splittings of this kind with positive coefficients cannot exceed order four.
+
+\subsection*{Complex times and random grids}
+Splittings with complex coefficients of positive real part reach high order for analytic semigroups \cite{HansenOstermann2009BIT,CastellaChartierDescombesVilmart2009,BCCM2013}. For constructions based on random time grids see \cite{AlfonsiBally2021}.
+
+\subsection*{Kraus-type completely positive schemes}
+Completely positive schemes of arbitrary order can be built directly as Kraus maps, without splitting the generator \cite{SteinbachGarrawayKnight1995,CaoLu2025,AppeloCheng2024}; Robin, Rouchon and Sellem \cite{RobinRouchonSellem2025} constructed unconditionally stable first-order schemes for unbounded Lindblad generators in infinite dimension, with a convergence theorem (see also \cite{Rouchon2022Tutorial}). A simple rational example, formalized in the same library for bounded operators on an arbitrary Hilbert space, is the channel with Kraus operators
+\[
+K_0=(I-X)(I+X)^{-1},\qquad K_\mu=\sqrt{2\tau}\,L_\mu(I+X)^{-1},\qquad X=\tfrac\tau2\textstyle\sum_\mu L_\mu^*L_\mu+i\tau H,
+\]
+for which $K_0^*K_0+\sum_\mu K_\mu^*K_\mu=I$ and $\norm{\Phi_\tau\rho-\rho-2\tau\cL\rho}\le C\tau^2\norm\rho$ (\lean{ChernoffProductNotes.LindbladCayley.lindblad_kraus_completeness}, \lean{ChernoffProductNotes.LindbladCayley.rationalChannel_defect}); it is a first-order scheme with step $2\tau$. Its structure is that of a collision model: with $\widehat E=\begin{pmatrix}\tau H&-i\sqrt{\tau/2}\,L^*\\ i\sqrt{\tau/2}\,L&0\end{pmatrix}$ (one jump operator, for simplicity), the Cayley transform $U=(I-i\widehat E)(I+i\widehat E)^{-1}$ of this Hermitian dilation is unitary, the Schur complement of $I+i\widehat E$ is $I+X$, and the first block column of $U$ is $(K_0,K_1)$. Thus the Kraus completeness is the unitarity of a Cayley transform; this is a variant of the dilation approach of \cite{DingLiLin2024}, and the relation between Cayley transforms and Stratonovich-type generators in quantum stochastic calculus goes back to Gough \cite{Gough2006Stratonovich,Gough2016Stratonovich}.
+
+\subsection*{Random-unitary channels}
+For $H=H^*$, $V=V^*$ the average $\frac12(U_+\rho U_+^*+U_-\rho U_-^*)$ with $U_\pm$ the Cayley transforms of $\tau H\pm\sqrt\tau V$ is a mixture of unitary channels approximating $e^{2\tau\cL}$ to first order, where $\cL\rho=-i[H,\rho]+2V\rho V-\{V^2,\rho\}$ is the Lindblad generator with the single Hermitian jump operator $\sqrt2\,V$; Lean proves an $O(\tau^{3/2})$ bound for the local error in general and an $O(\tau^2)$ bound for $H=0$; by the symmetry $V\mapsto-V$ of the average, the half-integer order cancels and the true local error is $O(\tau^2)$ also for $H\ne0$ (\lean{ChernoffProductNotes.LindbladCayley.annealed_rademacher_cayley_to_gksl}, \lean{ChernoffProductNotes.LindbladCayley.annealed_rademacher_cayley_even_cancellation}). That semigroups with Hermitian jump operators admit dilations by classical noise is classical \cite{KummererMaassen1987}, and averages of random unitary dynamics in the sense of Chernoff are studied in the work of Orlov, Sakbaev and coauthors \cite{GoughOrlovSakbaevSmolyanov2021Rand,GoughOrlovSakbaevSmolyanov2022LLN,KalmetevOrlovSakbaev2023,DzhenzherSakbaev2026}. Such channels are mixtures of unitary conjugations by functions of $\tau H\pm\sqrt\tau V$; they are not compositions of the flows of $\cH$ and $\cD$, so Theorem~\ref{thm:B} does not apply to them.
+
+\section{Concluding remarks}
+
+The argument rests on a single structural fact: the Blanes--Casas functional is affine in the word coefficients of a composition, while its positivity under $b_i\ge0$ is a property of each composition separately. The exact constant $1/(12k^2)$ and the uniqueness of the $k$-fold Strang composition follow from two elementary identities. Two natural questions remain open to us. First, whether a corresponding sharp statement holds for compositions of more than two flows $e^{b^{(1)}\tau B_1}\cdots e^{b^{(p)}\tau B_p}$ with all coefficients nonnegative, where the relevant functionals involve more letters. Second, whether in the Lindblad setting the constant in Theorem~\ref{thm:qubit} can be made independent of the bound on the Hamiltonian time when the remainder is controlled in the diamond norm by contractivity rather than by the crude series bound used here.
+
+\appendix
+
+\section{Lean declarations}\label{app:lean}
+
+All declarations below are in the namespace \lean{ChernoffProductNotes.PositivityMixtureSharp} of the module \lean{ChernoffProductNotes.PositivityMixtureStrangSharpnessAndLindbladBarrier}, unless the namespace is given in full; the earlier module uses the namespace \lean{ChernoffProductNotes.ChernoffPositivityBarrier}. The module contains no \texttt{sorry}, \texttt{admit}, \texttt{native\_decide} or additional axioms, and the axiom audit of the library reports only \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. The Lean sources are part of the library \url{https://github.com/dimaq12/chernoff-approximations-lean}.
+
+\medskip
+\begin{longtable}{>{\raggedright\arraybackslash}p{0.38\textwidth}>{\raggedright\arraybackslash}p{0.56\textwidth}}
+\toprule
+Statement & Lean declaration\\
+\midrule
+\endhead
+Definition of $\Delta$, staircase integral & \lean{ChernoffProductNotes.ChernoffPositivityBarrier.thirdDefect}, \lean{ChernoffProductNotes.ChernoffPositivityBarrier.stairIntegral}\\
+Lemma~\ref{lem:staircase} & \lean{ChernoffProductNotes.ChernoffPositivityBarrier.thirdDefect_eq_sum_stairIntegral}, \lean{stairIntegral_eq_cube_sum}\\
+Lemma~\ref{lem:cubic} & \lean{cube_sum_div_three}, \lean{stairIntegral_eq_cube_add_sq}\\
+Lemma~\ref{lem:powermean} & \lean{sum_cube_sub_inv_sq}\\
+Theorem~\ref{thm:A}, decomposition and bound & \lean{thirdDefect_sub_inv_eq}, \lean{thirdDefect_ge_inv_activeCount}, \lean{thirdDefect_ge_inv_of_activeCount_le}\\
+Theorem~\ref{thm:A}, equality case & \lean{thirdDefect_eq_inv_iff}, \lean{thirdDefect_eq_iff_kFoldStrang}, \lean{yPart_eq_activeCount_mul}\\
+$k$-fold Strang composition & \lean{strangA}, \lean{strangB}, \lean{kFoldStrang_thirdDefect}\\
+Affinity of $\Delta$ & \lean{mixture_thirdDefect_eq_residuals}, \lean{thirdDefect_eq_word_residuals}\\
+Theorem~\ref{thm:B} & \lean{convex_mixture_sharp_k_step_barrier}, \lean{convex_mixture_eq_iff}\\
+Word coefficients, relations of Lemma~\ref{lem:residual} & \lean{cAB}, \lean{cAAB}, \lean{cABB}, \lean{cBA_eq}, \lean{cABA_eq}, \lean{cBAA_eq}, \lean{cBAB_eq}, \lean{cBBA_eq}, \lean{sum_a_tail_eq}\\
+Lemma~\ref{lem:residual} & \lean{secondWordSum_sub}, \lean{thirdWordSum_sub}\\
+Qubit model & \lean{rabi}, \lean{decay}, \lean{bloch}, \lean{bloch_rabi}, \lean{bloch_decay}, \lean{rho0}, \lean{bloch_rho0}, \lean{rho0_mul_self}, \lean{rho0_trace}\\
+Vectors $X,Y,Z,W$ & \lean{vecX}, \lean{vecY}, \lean{vecZ}, \lean{vecW}\\
+Theorem~\ref{thm:qubit}(i) & \lean{qubit_word_residual_identity}, \lean{qubit_gksl_mixture_word_residual_lower_bound}\\
+Weaker bound in terms of $m$ & \lean{ChernoffProductNotes.ChernoffPositivityBarrier.thirdDefect_ge_inv}\\
+\bottomrule
+\end{longtable}
+
+\bibliographystyle{amsplain}
+\bibliography{positivity_refs}
+
+\end{document}

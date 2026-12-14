@@ -1,0 +1,36 @@
+{
+  "title": "A sharp order barrier for convex mixtures of positive splittings, with a qubit Lindblad example (paper and Lean 4 formalisation)",
+  "upload_type": "publication",
+  "publication_type": "preprint",
+  "access_right": "open",
+  "license": "Apache-2.0",
+  "creators": [
+    {
+      "name": "Serikov, Dmitry"
+    }
+  ],
+  "keywords": [
+    "splitting methods",
+    "order barrier",
+    "Strang splitting",
+    "convex mixtures",
+    "completely positive maps",
+    "Lindblad generators",
+    "C0-semigroups",
+    "Lean 4",
+    "Mathlib"
+  ],
+  "description": "Paper and Lean 4 formalisation. For convex mixtures of compositions of exp(a tau A) and exp(b tau B) with all b >= 0, arbitrary real a, normalised coefficients and at most k active B-slots per component, the averaged third-order defect of Blanes and Casas is at least 1/(12k^2), with equality exactly for mixtures of k-fold Strang compositions; hence no such mixture is of order three. For completely positive product formulas for a driven, damped qubit this yields an explicit lower bound for the local error. The algebraic part is formalised in Lean (4 modules); the identification of word sums with Taylor coefficients and the remainder estimate are proved on paper. The Lean 4 sources build with Mathlib v4.36.0; an axiom audit (AxiomAudit.lean) checks that every audited declaration depends at most on the standard axioms propext, Classical.choice and Quot.sound, with no sorry and no native_decide.",
+  "related_identifiers": [
+    {
+      "identifier": "https://github.com/dimaq12/chernoff-positivity-lindblad-lean",
+      "relation": "isSupplementTo",
+      "scheme": "url"
+    },
+    {
+      "identifier": "10.5281/zenodo.25173365",
+      "relation": "isPartOf",
+      "scheme": "doi"
+    }
+  ]
+}
