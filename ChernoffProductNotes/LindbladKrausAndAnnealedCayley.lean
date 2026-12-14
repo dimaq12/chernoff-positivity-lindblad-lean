@@ -7,7 +7,7 @@ set_option linter.deprecated false
 set_option maxHeartbeats 4000000
 
 /-!
-# Kraus–Cayley CPTP channels for GKSL generators on `𝓗 →L[ℂ] 𝓗`
+# Kraus–Cayley maps for GKSL generators on `𝓗 →L[ℂ] 𝓗`
 
 `𝓗` is an arbitrary (in general infinite-dimensional) complex Hilbert space.
 
@@ -15,21 +15,21 @@ set_option maxHeartbeats 4000000
   `Γ = ∑ L_μ* L_μ` and `X = (τ/2)Γ + iτ Heff`, the operator `1 + X` is coercive,
   `re⟪(1+X)x, x⟫ = ‖x‖² + (τ/2)∑‖L_μ x‖²`, hence (Lax–Milgram) invertible for **every** `τ ≥ 0`
   with `‖(1+X)⁻¹‖ ≤ 1` (`resolvent_exists`). The Kraus operators `K₀ = (1 − X)(1 + X)⁻¹`,
-  `K_μ = √(2τ) L_μ(1 + X)⁻¹` satisfy `K₀*K₀ + ∑ K_μ*K_μ = 1` and preserve positivity, and the
-  channel has local defect `‖Φ_τ(ρ) − ρ − 2τ𝓛ρ‖ ≤ (8a² + 4aℓ)τ²‖ρ‖` with respect to the GKSL
+  `K_μ = √(2τ) L_μ(1 + X)⁻¹` satisfy the Kraus completeness identity `K₀*K₀ + ∑ K_μ*K_μ = 1`
+  (unitality of the dual map) and the map `ρ ↦ K₀ρK₀* + ∑ K_μρK_μ*` preserves positivity; it has
+  local defect `‖Φ_τ(ρ) − ρ − 2τ𝓛ρ‖ ≤ (8a² + 4aℓ)τ²‖ρ‖` with respect to the GKSL
   generator `𝓛ρ = −i[H, ρ] + ∑ L ρ L* − ½{Γ, ρ}` (`rationalChannel_defect`).
 * **Part II (annealed Cayley channel).** For self-adjoint `G` with `‖G‖ < 1`, the Cayley transform
   `(1 − iG)(1 + iG)⁻¹` is unitary; the Rademacher average
-  `Φ_τ ρ = ½(U₊ρU₊* + U₋ρU₋*)`, `U_± = cayley(τH ± √τ V)`, is unital, Kraus-complete and positive,
+  `Φ_τ ρ = ½(U₊ρU₊* + U₋ρU₋*)`, `U_± = cayley(τH ± √τ V)`, is unital, positive, and satisfies the
+  Kraus completeness identity `½(U₊*U₊ + U₋*U₋) = 1`,
   with `‖Φ_τ ρ − ρ − 2τ 𝓛ρ‖ = O(τ^{3/2})`, improved to `O(τ²)` when `H = 0` by exact cancellation of
   odd orders.
-* **Part III (τ-quantization).** In any `ℂ`-algebra with `[P, M_a] = −iħ M_{a'}`, the
-  τ-ordered quantization of `a(x)p²` equals `P M_a P + (2τ − 1)(−iħ) M_{a'} P − τ²ħ² M_{a''}`;
-  for the Weyl order `τ = 1/2` the potential correction is `−(ħ²/4) M_{a''}`.
 
 References: G. Lindblad, Comm. Math. Phys. 48 (1976); V. Gorini, A. Kossakowski,
-E. C. G. Sudarshan, J. Math. Phys. 17 (1976); P. D. Lax, A. N. Milgram, Ann. Math. Stud. 33 (1954);
-F. A. Berezin, M. A. Shubin, The Schrödinger Equation (1991).
+E. C. G. Sudarshan, J. Math. Phys. 17 (1976); P. D. Lax, A. N. Milgram, Ann. Math. Stud. 33 (1954).
+Complete positivity of the Kraus form is not formalized here; the module proves the Kraus
+completeness identity and positivity preservation.
 -/
 
 namespace ChernoffProductNotes.LindbladCayley
@@ -40,8 +40,8 @@ namespace ChernoffProductNotes.LindbladCayley
 
 /-- **Kraus completeness from a one-sided resolvent.** In any unital `*`-ring, if `Res` right-inverts
 `A` and the dissipator closes the gap `star B * B + Diss = star A * A`, the Kraus family
-`K₀ = B * Res` plus the `Res`-conjugated dissipator sums to `1`. Purely algebraic CPTP core, with no
-finite-dimensionality. -/
+`K₀ = B * Res` plus the `Res`-conjugated dissipator sums to `1`. Purely algebraic form of the Kraus
+completeness identity, with no finite-dimensionality. -/
 theorem kraus_completeness_of_resolvent {R : Type*} [Ring R] [StarRing R]
     (A B Res Diss : R) (hinv : A * Res = 1)
     (hrel : star B * B + Diss = star A * A) :
@@ -122,9 +122,10 @@ theorem sum_star_krausJump (hτ : 0 ≤ τ) (Res : 𝓗 →L[ℂ] 𝓗) :
   unfold dissipator
   rw [Finset.mul_sum, Finset.sum_mul]
 
-/-- **Infinite-dimensional Kraus completeness (CPTP trace preservation).** Given a right
+/-- **Infinite-dimensional Kraus completeness.** Given a right
 resolvent `Res` of `A = 1 + X`, the GKSL Kraus family satisfies
-`K₀* K₀ + ∑ μ, K_μ* K_μ = 1` exactly in `H →L[ℂ] H`. -/
+`K₀* K₀ + ∑ μ, K_μ* K_μ = 1` exactly in `H →L[ℂ] H` (unitality of the dual map; in finite
+dimension this is trace preservation of `ρ ↦ ∑ K ρ K*`). -/
 theorem lindblad_kraus_completeness (hτ : 0 ≤ τ) (hH : star Heff = Heff)
     (Res : 𝓗 →L[ℂ] 𝓗) (hinv : resolventArg τ Heff L * Res = 1) :
     star (kraus0 τ Heff L Res) * (kraus0 τ Heff L Res)
@@ -290,7 +291,9 @@ theorem resolvent_exists (hτ : 0 ≤ τ) (hH : star Heff = Heff) :
     rw [this] at h
     simpa using h
 
-/-- **The rational GKSL channel is CPTP for every `τ ≥ 0`.** -/
+/-- **Existence for every `τ ≥ 0`.** A resolvent `Res` with `‖Res‖ ≤ 1` exists, and the rational
+Kraus family satisfies the Kraus completeness identity `K₀*K₀ + ∑ K_μ*K_μ = 1` (unitality of the
+dual map). -/
 theorem lindblad_channel_exists (hτ : 0 ≤ τ) (hH : star Heff = Heff) :
     ∃ Res : 𝓗 →L[ℂ] 𝓗, ‖Res‖ ≤ 1 ∧
       star (kraus0 τ Heff L Res) * (kraus0 τ Heff L Res)
@@ -298,7 +301,7 @@ theorem lindblad_channel_exists (hτ : 0 ≤ τ) (hH : star Heff = Heff) :
   obtain ⟨Res, h1, _, h3⟩ := resolvent_exists τ Heff L hτ hH
   exact ⟨Res, h3, lindblad_kraus_completeness τ Heff L hτ hH Res h1⟩
 
-/-! ### Local `O(τ²)` defect of the rational CPTP channel -/
+/-! ### Local `O(τ²)` defect of the rational Kraus map -/
 
 /-- The GKSL generator `𝓛ρ = −i[H, ρ] + ∑ L ρ L* − ½{Γ, ρ}`. -/
 noncomputable def gkslGen (ρ : 𝓗 →L[ℂ] 𝓗) : 𝓗 →L[ℂ] 𝓗 :=
@@ -340,7 +343,7 @@ theorem two_tau_gkslGen (hH : star Heff = Heff) (ρ : 𝓗 →L[ℂ] 𝓗) :
   push_cast
   module
 
-/-- **Second-order local defect of the rational CPTP channel.** With `a = ‖Γ‖/2 + ‖Heff‖` and
+/-- **Second-order local defect of the rational Kraus map.** With `a = ‖Γ‖/2 + ‖Heff‖` and
 `ℓ = ∑ ‖L_μ‖²`, for every `τ ≥ 0` and every right resolvent `Res` of `1 + X` with `‖Res‖ ≤ 1`,
 `‖Φ_τ(ρ) − ρ − 2τ 𝓛ρ‖ ≤ (8a² + 4aℓ) τ² ‖ρ‖`. -/
 theorem rationalChannel_defect (hτ : 0 ≤ τ) (hH : star Heff = Heff) (Res : 𝓗 →L[ℂ] 𝓗)
@@ -878,7 +881,8 @@ noncomputable def gPlus (τ : ℝ) (H V : 𝓗 →L[ℂ] 𝓗) : 𝓗 →L[ℂ] 
 noncomputable def gMinus (τ : ℝ) (H V : 𝓗 →L[ℂ] 𝓗) : 𝓗 →L[ℂ] 𝓗 :=
   (τ : ℂ) • H - (Real.sqrt τ : ℂ) • V
 
-/-- **The annealed Rademacher–Cayley quantum channel** `Φ_τ ρ = ½(U₊ ρ U₊* + U₋ ρ U₋*)`. -/
+/-- **The annealed Rademacher–Cayley map** `Φ_τ ρ = ½(U₊ ρ U₊* + U₋ ρ U₋*)`, an average of two
+unitary conjugations (for `‖τH ± √τV‖ < 1`). -/
 noncomputable def annealedCayley (τ : ℝ) (H V ρ : 𝓗 →L[ℂ] 𝓗) : 𝓗 →L[ℂ] 𝓗 :=
   (1 / 2 : ℂ) • (cayley (gPlus τ H V) * ρ * star (cayley (gPlus τ H V))
     + cayley (gMinus τ H V) * ρ * star (cayley (gMinus τ H V)))
@@ -935,7 +939,7 @@ theorem annealedCayley_unital {τ : ℝ} (hτ : 0 ≤ τ) (hτ1 : τ ≤ 1) {H V
     ((norm_gMinus_le hτ hτ1 H V).trans_lt hsmall)).2
   rw [annealedCayley, mul_one, mul_one, hp, hm]; module
 
-/-- **Kraus completeness / trace preservation** `½(U₊*U₊ + U₋*U₋) = 1`. -/
+/-- **Kraus completeness** `½(U₊*U₊ + U₋*U₋) = 1` (unitality of the dual map). -/
 theorem annealedCayley_kraus_complete {τ : ℝ} (hτ : 0 ≤ τ) (hτ1 : τ ≤ 1) {H V : 𝓗 →L[ℂ] 𝓗}
     (hH : star H = H) (hV : star V = V) (hsmall : Real.sqrt τ * (‖H‖ + ‖V‖) < 1) :
     (1 / 2 : ℂ) • (star (cayley (gPlus τ H V)) * cayley (gPlus τ H V)
@@ -1100,94 +1104,5 @@ theorem mul_sqrt_eq_rpow {τ : ℝ} (hτ : 0 < τ) : τ * Real.sqrt τ = τ ^ ((
     Real.rpow_one]
 
 end Cayley
-
-/-! ## Part III. τ-quantization of `a(x)p²` -/
-
-section TauQuantization
-
-/-- **Exact Berezin–Shubin–Smolyanov τ-quantization law.** In any `ℂ`-algebra with
-`[P, M_a] = −iħ M_{a'}` and `[P, M_{a'}] = −iħ M_{a''}`:
-`(1−τ)² M_a P² + 2τ(1−τ) P M_a P + τ² P² M_a = P M_a P + ((2τ−1)(−iħ)) M_{a'} P − τ²ħ² M_{a''}`. -/
-theorem berezin_shubin_tau_quantization_potential {A : Type*} [Ring A] [Algebra ℂ A]
-    (P Ma Ma1 Ma2 : A) (ħ τ : ℂ)
-    (h1 : P * Ma - Ma * P = (-(I * ħ)) • Ma1)
-    (h2 : P * Ma1 - Ma1 * P = (-(I * ħ)) • Ma2) :
-    ((1 - τ) ^ 2) • (Ma * P ^ 2) + (2 * τ * (1 - τ)) • (P * Ma * P) + (τ ^ 2) • (P ^ 2 * Ma)
-      = P * Ma * P + ((2 * τ - 1) * (-(I * ħ))) • (Ma1 * P) - (τ ^ 2 * ħ ^ 2) • Ma2 := by
-  set c : ℂ := -(I * ħ) with hc
-  have e1 : P * Ma = Ma * P + c • Ma1 := by rw [← h1]; abel
-  have e2 : P * Ma1 = Ma1 * P + c • Ma2 := by rw [← h2]; abel
-  have k1 : P * Ma * P = Ma * P * P + c • (Ma1 * P) := by rw [e1, add_mul, smul_mul_assoc]
-  have k2 : P ^ 2 * Ma = Ma * P * P + (2 * c) • (Ma1 * P) + (c * c) • Ma2 := by
-    rw [sq, mul_assoc, e1, mul_add, ← mul_assoc, e1, add_mul, mul_smul_comm, e2,
-      smul_mul_assoc, smul_add, smul_smul]
-    module
-  have k0 : Ma * P ^ 2 = Ma * P * P := by rw [sq, mul_assoc]
-  have hcc : c * c = -(ħ ^ 2) := by rw [hc]; ring_nf; rw [I_sq]; ring
-  rw [k0, k1, k2, hcc]
-  module
-
-/-- **Weyl point `τ = 1/2`**: the non-self-adjoint drift vanishes identically and only the Weyl
-quantum potential `−(ħ²/4) M_{a''}` remains. -/
-theorem weyl_quantization_potential {A : Type*} [Ring A] [Algebra ℂ A]
-    (P Ma Ma1 Ma2 : A) (ħ : ℂ)
-    (h1 : P * Ma - Ma * P = (-(I * ħ)) • Ma1)
-    (h2 : P * Ma1 - Ma1 * P = (-(I * ħ)) • Ma2) :
-    ((1 - 1 / 2 : ℂ) ^ 2) • (Ma * P ^ 2) + (2 * (1 / 2) * (1 - 1 / 2) : ℂ) • (P * Ma * P)
-      + ((1 / 2 : ℂ) ^ 2) • (P ^ 2 * Ma)
-      = P * Ma * P - (ħ ^ 2 / 4) • Ma2 := by
-  rw [berezin_shubin_tau_quantization_potential P Ma Ma1 Ma2 ħ (1 / 2) h1 h2]
-  module
-
-open Polynomial in
-/-- Momentum `P = −iħ d/dx` on `ℂ[X]`. -/
-noncomputable def polyMomentum (ħ : ℂ) : Module.End ℂ ℂ[X] := (-(I * ħ)) • Polynomial.derivative
-
-open Polynomial in
-/-- Multiplication operator `M_a f = a f` on `ℂ[X]`. -/
-noncomputable def polyMul (a : ℂ[X]) : Module.End ℂ ℂ[X] := LinearMap.mulLeft ℂ a
-
-open Polynomial in
-/-- The canonical commutation relation `[P, M_a] = −iħ M_{a'}` on `ℂ[X]`. -/
-theorem polyMomentum_commutator (ħ : ℂ) (a : ℂ[X]) :
-    polyMomentum ħ * polyMul a - polyMul a * polyMomentum ħ
-      = (-(I * ħ)) • polyMul (Polynomial.derivative a) := by
-  refine LinearMap.ext fun f => ?_
-  simp only [polyMomentum, polyMul, LinearMap.sub_apply, Module.End.mul_apply, LinearMap.smul_apply,
-    LinearMap.mulLeft_apply, Polynomial.derivative_mul, map_smul]
-  rw [smul_add, add_sub_assoc, sub_self, add_zero]
-
-open Polynomial in
-/-- **Non-degenerate realisation** of the τ-quantization law on `ℂ[X]` with `P = −iħ d/dx`. -/
-theorem berezin_shubin_tau_quantization_poly (ħ τ : ℂ) (a : ℂ[X]) :
-    ((1 - τ) ^ 2) • (polyMul a * polyMomentum ħ ^ 2)
-      + (2 * τ * (1 - τ)) • (polyMomentum ħ * polyMul a * polyMomentum ħ)
-      + (τ ^ 2) • (polyMomentum ħ ^ 2 * polyMul a)
-      = polyMomentum ħ * polyMul a * polyMomentum ħ
-        + ((2 * τ - 1) * (-(I * ħ))) • (polyMul (Polynomial.derivative a) * polyMomentum ħ)
-        - (τ ^ 2 * ħ ^ 2) • polyMul (Polynomial.derivative (Polynomial.derivative a)) :=
-  berezin_shubin_tau_quantization_potential _ _ _ _ ħ τ (polyMomentum_commutator ħ a)
-    (polyMomentum_commutator ħ _)
-
-open Polynomial in
-/-- The Weyl quantum potential is present: for `a = X²` and `ħ ≠ 0`,
-`(ħ²/4) M_{a''} ≠ 0`. -/
-theorem weyl_potential_ne_zero {ħ : ℂ} (hħ : ħ ≠ 0) :
-    (ħ ^ 2 / 4) • polyMul (Polynomial.derivative (Polynomial.derivative (X ^ 2 : ℂ[X]))) ≠ 0 := by
-  intro h
-  have h1 := congrArg (fun T : Module.End ℂ ℂ[X] => T 1) h
-  simp only [polyMul, LinearMap.smul_apply, LinearMap.mulLeft_apply, mul_one,
-    LinearMap.zero_apply] at h1
-  have hd : Polynomial.derivative (Polynomial.derivative (X ^ 2 : ℂ[X])) = C 2 := by
-    simp only [Polynomial.derivative_X_pow, Polynomial.derivative_mul, Polynomial.derivative_C,
-      zero_mul, zero_add]
-    norm_num
-  rw [hd, Polynomial.smul_C, Polynomial.C_eq_zero, smul_eq_mul] at h1
-  have : ħ ^ 2 / 4 * 2 ≠ 0 := by
-    have := pow_ne_zero 2 hħ
-    intro h0; apply this; linear_combination 2 * h0
-  exact this h1
-
-end TauQuantization
 
 end ChernoffProductNotes.LindbladCayley

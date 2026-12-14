@@ -7,26 +7,19 @@ set_option linter.deprecated false
 set_option maxHeartbeats 4000000
 
 /-!
-# The Carnot commutator step and Chin's positive fourth-order splitting
+# Chin's positive fourth-order splitting
 
 On an arbitrary Banach algebra `𝔸` over `ℝ` (in particular `𝔸 = E →L[ℝ] E` for a Banach space
-`E`):
-
-1. **The hypoelliptic direction.** The group-commutator Chernoff step
-   `carnotStep X Y τ = e^{√τ X} e^{√τ Y} e^{−√τ X} e^{−√τ Y}` satisfies
-   `‖carnotStep X Y τ − 1 − τ(XY − YX)‖ ≤ C_{XY} τ√τ` for `τ ∈ [0, 1]`, hence
-   `τ⁻¹(carnotStep X Y τ − 1) → [X, Y]` in norm. The root-free loop
-   `(1 + √τX)(1 + √τY)(1 − √τX)(1 − √τY)` does not have this property (formal counterexample on
-   `𝔸 = ℝ`), because `1 − √τX` inverts `1 + √τX` only to first order.
-
-2. **Chin's positive fourth-order splitting.** With positive weights `1/6, 1/2, 2/3, 1/2, 1/6` and
-   the corrected middle exponent `(2τ/3)V + (τ³/72)[V, [T, V]]`, the scheme reproduces
-   `e^{τ(T+V)}` through order `τ⁴` (identity in `𝔸[τ]/(τ⁵)` for arbitrary `T, V`) and the operator
-   defect is `O(τ⁵)`. Splitting the middle exponential into `e^{(2τ/3)V} e^{(τ³/72)[V,[T,V]]}`
-   preserves this under `[V, [V, [T, V]]] = 0`; a non-degenerate `2 × 2` instance is included.
+`E`): with positive weights `1/6, 1/2, 2/3, 1/2, 1/6` and the corrected middle exponent
+`(2τ/3)V + (τ³/72)[V, [T, V]]`, the scheme reproduces `e^{τ(T+V)}` through order `τ⁴` (identity in
+`𝔸[τ]/(τ⁵)` for arbitrary `T, V`) and the operator defect is `O(τ⁵)`. Splitting the middle
+exponential into `e^{(2τ/3)V} e^{(τ³/72)[V,[T,V]]}` preserves this under `[V, [V, [T, V]]] = 0`; a
+non-degenerate `2 × 2` instance is included. The scheme lies outside the class of compositions of
+the flows of `T` and `V` alone, to which the order barrier of `ChernoffPositivityOrderBarrier`
+applies.
 
 References: S. A. Chin, Phys. Lett. A 226 (1997); Q. Sheng, IMA J. Numer. Anal. 9 (1989);
-M. Suzuki, J. Math. Phys. 32 (1991); L. Hörmander, Acta Math. 119 (1967).
+M. Suzuki, J. Math. Phys. 32 (1991).
 -/
 
 open Filter Topology
@@ -70,254 +63,7 @@ theorem exp_sub_partialSum_le (Z : 𝔸) (m : ℕ) (hm : 1 ≤ m) :
         rw [tsum_mul_left, Real.exp_eq_exp_ℝ, NormedSpace.exp_eq_tsum ℝ]
         simp only [div_eq_inv_mul, smul_eq_mul]
 
-/-- First-order remainder: `‖e^Z - 1‖ ≤ ‖Z‖ e^{‖Z‖}`. -/
-theorem norm_exp_sub_one_le (Z : 𝔸) :
-    ‖NormedSpace.exp Z - 1‖ ≤ ‖Z‖ * Real.exp ‖Z‖ := by
-  have h := exp_sub_partialSum_le Z 1 le_rfl
-  simpa using h
-
-/-- Second-order remainder: `‖e^Z - 1 - Z‖ ≤ ‖Z‖² e^{‖Z‖}`. -/
-theorem norm_exp_sub_one_sub_le (Z : 𝔸) :
-    ‖NormedSpace.exp Z - 1 - Z‖ ≤ ‖Z‖ ^ 2 * Real.exp ‖Z‖ := by
-  have h := exp_sub_partialSum_le Z 2 (by norm_num)
-  simpa [Finset.sum_range_succ, sub_sub] using h
-
-/-- `e^Z e^{-Z} = 1`. -/
-theorem exp_mul_exp_neg (Z : 𝔸) : NormedSpace.exp Z * NormedSpace.exp (-Z) = 1 := by
-  have hr : ∀ w : 𝔸, w ∈ Metric.eball (0 : 𝔸) (NormedSpace.expSeries ℝ 𝔸).radius := fun w => by
-    rw [NormedSpace.expSeries_radius_eq_top]; exact edist_lt_top _ _
-  rw [← NormedSpace.exp_add_of_commute_of_mem_ball (Commute.neg_right (Commute.refl Z)) (hr Z)
-    (hr (-Z)), add_neg_cancel, NormedSpace.exp_zero]
-
-/-! ## Part II. The Carnot commutator step -/
-
-/-- The group-commutator Chernoff step on the Carnot group of type `(2, 3)`:
-`e^{√τ X} e^{√τ Y} e^{-√τ X} e^{-√τ Y}`. -/
-noncomputable def carnotStep (X Y : 𝔸) (τ : ℝ) : 𝔸 :=
-  NormedSpace.exp (Real.sqrt τ • X) * NormedSpace.exp (Real.sqrt τ • Y) *
-    NormedSpace.exp (-Real.sqrt τ • X) * NormedSpace.exp (-Real.sqrt τ • Y)
-
-/-- The explicit constant in the Carnot tangency estimate. -/
-noncomputable def carnotConst (X Y : 𝔸) : ℝ :=
-  2 * ‖X‖ * ‖Y‖ * Real.exp ‖X‖ * Real.exp ‖Y‖ *
-      (‖X‖ * ‖Y‖ * Real.exp ‖X‖ * Real.exp ‖Y‖ + ‖X‖ * Real.exp ‖X‖ + ‖Y‖ * Real.exp ‖Y‖)
-    + 2 * ‖X‖ * ‖Y‖ ^ 2 * Real.exp ‖Y‖ + 2 * ‖X‖ ^ 2 * ‖Y‖ * Real.exp ‖X‖
-    + 2 * ‖X‖ ^ 2 * ‖Y‖ ^ 2 * Real.exp ‖X‖ * Real.exp ‖Y‖
-
-theorem carnotConst_nonneg (X Y : 𝔸) : 0 ≤ carnotConst X Y := by
-  unfold carnotConst; positivity
-
-/-- Pure ring identity behind the commutator expansion. -/
-theorem commutator_perturb_identity {R : Type*} [Ring R] (x y α β : R) :
-    (x + α) * (y + β) - (y + β) * (x + α) - (x * y - y * x)
-      = (x * β - β * x) + (α * y - y * α) + (α * β - β * α) := by
-  noncomm_ring
-
-/-- Ring identity for the root-free loop `(1 + x)(1 + y)(1 - x)(1 - y)`. -/
-theorem polyLoop_atom_identity {R : Type*} [Ring R] (x y : R) :
-    (1 + x) * (1 + y) * (1 - x) * (1 - y)
-      = 1 + (x * y - y * x - x ^ 2 - y ^ 2) + ((x + y) * (x * y) - (x * y) * (x + y))
-        + (x * y) * (x * y) := by
-  noncomm_ring
-
-/-- **Carnot commutator step tangency** (`O(τ^{3/2})` estimate). For `τ ∈ [0, 1]`,
-`‖e^{√τX} e^{√τY} e^{-√τX} e^{-√τY} - 1 - τ • [X, Y]‖ ≤ C_{XY} · τ √τ`. -/
-theorem carnot_commutator_step_tangency (X Y : 𝔸) {τ : ℝ} (hτ0 : 0 ≤ τ) (hτ1 : τ ≤ 1) :
-    ‖carnotStep X Y τ - 1 - τ • (X * Y - Y * X)‖ ≤ carnotConst X Y * (τ * Real.sqrt τ) := by
-  set s := Real.sqrt τ with hs
-  have hs0 : 0 ≤ s := Real.sqrt_nonneg τ
-  have hs1 : s ≤ 1 := Real.sqrt_le_one.mpr hτ1
-  have hss : s * s = τ := Real.mul_self_sqrt hτ0
-  set a := ‖X‖ with ha
-  set b := ‖Y‖ with hb
-  have ha0 : 0 ≤ a := norm_nonneg _
-  have hb0 : 0 ≤ b := norm_nonneg _
-  set ea := Real.exp a with hea
-  set eb := Real.exp b with heb
-  have hea0 : 0 ≤ ea := (Real.exp_pos a).le
-  have heb0 : 0 ≤ eb := (Real.exp_pos b).le
-  set x : 𝔸 := s • X with hx
-  set y : 𝔸 := s • Y with hy
-  have hxn : ‖x‖ = s * a := by rw [hx, norm_smul, Real.norm_eq_abs, abs_of_nonneg hs0]
-  have hyn : ‖y‖ = s * b := by rw [hy, norm_smul, Real.norm_eq_abs, abs_of_nonneg hs0]
-  have hsa : s * a ≤ a := by nlinarith
-  have hsb : s * b ≤ b := by nlinarith
-  have hexa : Real.exp (s * a) ≤ ea := Real.exp_le_exp.mpr hsa
-  have hexb : Real.exp (s * b) ≤ eb := Real.exp_le_exp.mpr hsb
-  set A := NormedSpace.exp x with hA
-  set B := NormedSpace.exp y with hB
-  set A' := NormedSpace.exp (-x) with hA'
-  set B' := NormedSpace.exp (-y) with hB'
-  have hstep : carnotStep X Y τ = A * B * A' * B' := by
-    simp only [carnotStep, neg_smul, hA, hB, hA', hB', hx, hy, hs]
-  -- first-order bounds
-  have hp : ‖A - 1‖ ≤ s * a * ea := by
-    calc ‖A - 1‖ ≤ ‖x‖ * Real.exp ‖x‖ := norm_exp_sub_one_le x
-      _ = s * a * Real.exp (s * a) := by rw [hxn]
-      _ ≤ s * a * ea := mul_le_mul_of_nonneg_left hexa (by positivity)
-  have hq : ‖B - 1‖ ≤ s * b * eb := by
-    calc ‖B - 1‖ ≤ ‖y‖ * Real.exp ‖y‖ := norm_exp_sub_one_le y
-      _ = s * b * Real.exp (s * b) := by rw [hyn]
-      _ ≤ s * b * eb := mul_le_mul_of_nonneg_left hexb (by positivity)
-  have hp' : ‖A' - 1‖ ≤ s * a * ea := by
-    calc ‖A' - 1‖ ≤ ‖-x‖ * Real.exp ‖-x‖ := norm_exp_sub_one_le (-x)
-      _ = s * a * Real.exp (s * a) := by rw [norm_neg, hxn]
-      _ ≤ s * a * ea := mul_le_mul_of_nonneg_left hexa (by positivity)
-  have hq' : ‖B' - 1‖ ≤ s * b * eb := by
-    calc ‖B' - 1‖ ≤ ‖-y‖ * Real.exp ‖-y‖ := norm_exp_sub_one_le (-y)
-      _ = s * b * Real.exp (s * b) := by rw [norm_neg, hyn]
-      _ ≤ s * b * eb := mul_le_mul_of_nonneg_left hexb (by positivity)
-  -- second-order bounds
-  set α := A - 1 - x with hα
-  set β := B - 1 - y with hβ
-  have hαn : ‖α‖ ≤ s ^ 2 * a ^ 2 * ea := by
-    calc ‖α‖ ≤ ‖x‖ ^ 2 * Real.exp ‖x‖ := norm_exp_sub_one_sub_le x
-      _ = s ^ 2 * a ^ 2 * Real.exp (s * a) := by rw [hxn]; ring
-      _ ≤ s ^ 2 * a ^ 2 * ea := mul_le_mul_of_nonneg_left hexa (by positivity)
-  have hβn : ‖β‖ ≤ s ^ 2 * b ^ 2 * eb := by
-    calc ‖β‖ ≤ ‖y‖ ^ 2 * Real.exp ‖y‖ := norm_exp_sub_one_sub_le y
-      _ = s ^ 2 * b ^ 2 * Real.exp (s * b) := by rw [hyn]; ring
-      _ ≤ s ^ 2 * b ^ 2 * eb := mul_le_mul_of_nonneg_left hexb (by positivity)
-  -- algebra
-  have hAA' : A * A' = 1 := exp_mul_exp_neg x
-  have hBB' : B * B' = 1 := exp_mul_exp_neg y
-  have hBA : B * A * A' * B' = 1 := by rw [mul_assoc B A A', hAA', mul_one, hBB']
-  have hcomm : A * B - B * A = (A - 1) * (B - 1) - (B - 1) * (A - 1) := by noncomm_ring
-  have hA1 : A - 1 = x + α := by rw [hα]; abel
-  have hB1 : B - 1 = y + β := by rw [hβ]; abel
-  have hdef : A * B - B * A - (x * y - y * x)
-      = (x * β - β * x) + (α * y - y * α) + (α * β - β * α) := by
-    rw [hcomm, hA1, hB1]; exact commutator_perturb_identity x y α β
-  have hxy : x * y - y * x = τ • (X * Y - Y * X) := by
-    rw [hx, hy, smul_mul_smul_comm, smul_mul_smul_comm, hss, ← smul_sub]
-  have hmain : carnotStep X Y τ - 1 - τ • (X * Y - Y * X)
-      = (A * B - B * A) * (A' * B' - 1) + (A * B - B * A - (x * y - y * x)) := by
-    rw [hstep, ← hxy]
-    have : A * B * A' * B' - 1 = (A * B - B * A) * (A' * B') := by
-      rw [sub_mul, ← hBA]; simp only [mul_assoc]
-    rw [this]; noncomm_ring
-  -- norm estimates
-  have hc1 : ‖A * B - B * A‖ ≤ s ^ 2 * (2 * a * b * ea * eb) := by
-    rw [hcomm]
-    calc ‖(A - 1) * (B - 1) - (B - 1) * (A - 1)‖
-        ≤ ‖A - 1‖ * ‖B - 1‖ + ‖B - 1‖ * ‖A - 1‖ :=
-          (norm_sub_le _ _).trans (add_le_add (norm_mul_le _ _) (norm_mul_le _ _))
-      _ ≤ (s * a * ea) * (s * b * eb) + (s * b * eb) * (s * a * ea) := by gcongr
-      _ = s ^ 2 * (2 * a * b * ea * eb) := by ring
-  have hc2 : ‖A' * B' - 1‖ ≤ s * (a * b * ea * eb + a * ea + b * eb) := by
-    have hid : A' * B' - 1 = (A' - 1) * (B' - 1) + (A' - 1) + (B' - 1) := by noncomm_ring
-    rw [hid]
-    calc ‖(A' - 1) * (B' - 1) + (A' - 1) + (B' - 1)‖
-        ≤ ‖A' - 1‖ * ‖B' - 1‖ + ‖A' - 1‖ + ‖B' - 1‖ :=
-          (norm_add_le _ _).trans (add_le_add ((norm_add_le _ _).trans
-            (add_le_add (norm_mul_le _ _) le_rfl)) le_rfl)
-      _ ≤ (s * a * ea) * (s * b * eb) + s * a * ea + s * b * eb := by gcongr
-      _ ≤ s * (a * b * ea * eb + a * ea + b * eb) := by
-          have : s * s ≤ s := by nlinarith
-          have hk : 0 ≤ a * b * ea * eb := by positivity
-          nlinarith
-  have hc3 : ‖A * B - B * A - (x * y - y * x)‖
-      ≤ s ^ 3 * (2 * a * b ^ 2 * eb + 2 * a ^ 2 * b * ea + 2 * a ^ 2 * b ^ 2 * ea * eb) := by
-    rw [hdef]
-    have h1 : ‖x * β - β * x‖ ≤ 2 * (s * a) * (s ^ 2 * b ^ 2 * eb) := by
-      calc ‖x * β - β * x‖ ≤ ‖x‖ * ‖β‖ + ‖β‖ * ‖x‖ :=
-            (norm_sub_le _ _).trans (add_le_add (norm_mul_le _ _) (norm_mul_le _ _))
-        _ ≤ (s * a) * (s ^ 2 * b ^ 2 * eb) + (s ^ 2 * b ^ 2 * eb) * (s * a) := by
-            rw [hxn]; gcongr
-        _ = 2 * (s * a) * (s ^ 2 * b ^ 2 * eb) := by ring
-    have h2 : ‖α * y - y * α‖ ≤ 2 * (s ^ 2 * a ^ 2 * ea) * (s * b) := by
-      calc ‖α * y - y * α‖ ≤ ‖α‖ * ‖y‖ + ‖y‖ * ‖α‖ :=
-            (norm_sub_le _ _).trans (add_le_add (norm_mul_le _ _) (norm_mul_le _ _))
-        _ ≤ (s ^ 2 * a ^ 2 * ea) * (s * b) + (s * b) * (s ^ 2 * a ^ 2 * ea) := by
-            rw [hyn]; gcongr
-        _ = 2 * (s ^ 2 * a ^ 2 * ea) * (s * b) := by ring
-    have h3 : ‖α * β - β * α‖ ≤ 2 * (s ^ 2 * a ^ 2 * ea) * (s ^ 2 * b ^ 2 * eb) := by
-      calc ‖α * β - β * α‖ ≤ ‖α‖ * ‖β‖ + ‖β‖ * ‖α‖ :=
-            (norm_sub_le _ _).trans (add_le_add (norm_mul_le _ _) (norm_mul_le _ _))
-        _ ≤ (s ^ 2 * a ^ 2 * ea) * (s ^ 2 * b ^ 2 * eb)
-            + (s ^ 2 * b ^ 2 * eb) * (s ^ 2 * a ^ 2 * ea) := by gcongr
-        _ = 2 * (s ^ 2 * a ^ 2 * ea) * (s ^ 2 * b ^ 2 * eb) := by ring
-    have hs4 : s ^ 4 ≤ s ^ 3 := pow_le_pow_of_le_one hs0 hs1 (by norm_num)
-    have hk : 0 ≤ a ^ 2 * b ^ 2 * ea * eb := by positivity
-    calc ‖(x * β - β * x) + (α * y - y * α) + (α * β - β * α)‖
-        ≤ ‖x * β - β * x‖ + ‖α * y - y * α‖ + ‖α * β - β * α‖ :=
-          (norm_add_le _ _).trans (add_le_add (norm_add_le _ _) le_rfl)
-      _ ≤ 2 * (s * a) * (s ^ 2 * b ^ 2 * eb) + 2 * (s ^ 2 * a ^ 2 * ea) * (s * b)
-          + 2 * (s ^ 2 * a ^ 2 * ea) * (s ^ 2 * b ^ 2 * eb) := by gcongr
-      _ = s ^ 3 * (2 * a * b ^ 2 * eb + 2 * a ^ 2 * b * ea) + s ^ 4 * (2 * (a ^ 2 * b ^ 2 * ea * eb)) := by
-          ring
-      _ ≤ s ^ 3 * (2 * a * b ^ 2 * eb + 2 * a ^ 2 * b * ea) + s ^ 3 * (2 * (a ^ 2 * b ^ 2 * ea * eb)) := by
-          gcongr
-      _ = s ^ 3 * (2 * a * b ^ 2 * eb + 2 * a ^ 2 * b * ea + 2 * a ^ 2 * b ^ 2 * ea * eb) := by ring
-  have hs3 : s ^ 3 = τ * Real.sqrt τ := by
-    have h3 : s ^ 3 = (s * s) * s := by ring
-    rw [h3, hss]
-  rw [hmain]
-  calc ‖(A * B - B * A) * (A' * B' - 1) + (A * B - B * A - (x * y - y * x))‖
-      ≤ ‖A * B - B * A‖ * ‖A' * B' - 1‖ + ‖A * B - B * A - (x * y - y * x)‖ :=
-        (norm_add_le _ _).trans (add_le_add (norm_mul_le _ _) le_rfl)
-    _ ≤ (s ^ 2 * (2 * a * b * ea * eb)) * (s * (a * b * ea * eb + a * ea + b * eb))
-        + s ^ 3 * (2 * a * b ^ 2 * eb + 2 * a ^ 2 * b * ea + 2 * a ^ 2 * b ^ 2 * ea * eb) := by
-        gcongr
-    _ = carnotConst X Y * s ^ 3 := by
-        simp only [carnotConst, ← ha, ← hb, ← hea, ← heb]; ring
-    _ = carnotConst X Y * (τ * Real.sqrt τ) := by rw [hs3]
-
-/-- **Birth of the bracket in operator norm**: `τ⁻¹ (carnotStep X Y τ - 1) → X Y - Y X`
-as `τ → 0⁺`. -/
-theorem carnot_commutator_step_tendsto (X Y : 𝔸) :
-    Tendsto (fun τ : ℝ => τ⁻¹ • (carnotStep X Y τ - 1)) (𝓝[>] 0) (𝓝 (X * Y - Y * X)) := by
-  rw [← tendsto_sub_nhds_zero_iff]
-  have hsq : Tendsto (fun τ : ℝ => carnotConst X Y * Real.sqrt τ) (𝓝[>] 0) (𝓝 0) := by
-    have h : Tendsto (fun τ : ℝ => Real.sqrt τ) (𝓝 0) (𝓝 0) := by
-      simpa using (Real.continuous_sqrt.tendsto 0)
-    simpa using (h.mono_left nhdsWithin_le_nhds).const_mul (carnotConst X Y)
-  refine squeeze_zero_norm' ?_ hsq
-  filter_upwards [Ioo_mem_nhdsGT (show (0 : ℝ) < 1 by norm_num)] with τ hτ
-  have hτ0 : 0 < τ := hτ.1
-  have hkey := carnot_commutator_step_tangency X Y hτ0.le hτ.2.le
-  have heq : τ⁻¹ • (carnotStep X Y τ - 1) - (X * Y - Y * X)
-      = τ⁻¹ • (carnotStep X Y τ - 1 - τ • (X * Y - Y * X)) := by
-    simp only [smul_sub, smul_smul, inv_mul_cancel₀ hτ0.ne', one_smul]
-  rw [heq, norm_smul, Real.norm_eq_abs, abs_of_pos (inv_pos.mpr hτ0)]
-  calc τ⁻¹ * ‖carnotStep X Y τ - 1 - τ • (X * Y - Y * X)‖
-      ≤ τ⁻¹ * (carnotConst X Y * (τ * Real.sqrt τ)) :=
-        mul_le_mul_of_nonneg_left hkey (inv_pos.mpr hτ0).le
-    _ = carnotConst X Y * Real.sqrt τ := by field_simp
-
-/-- The naive root-free loop `(1 + √τ X)(1 + √τ Y)(1 - √τ X)(1 - √τ Y)`. -/
-noncomputable def polyLoop (X Y : 𝔸) (τ : ℝ) : 𝔸 :=
-  (1 + Real.sqrt τ • X) * (1 + Real.sqrt τ • Y) * (1 - Real.sqrt τ • X) * (1 - Real.sqrt τ • Y)
-
-/-- On `𝔸 = ℝ` with `X = Y = 1` the naive loop equals `(1 - τ)²`. -/
-theorem polyLoop_one_one {τ : ℝ} (hτ : 0 ≤ τ) : polyLoop (1 : ℝ) 1 τ = (1 - τ) ^ 2 := by
-  have hss : Real.sqrt τ * Real.sqrt τ = τ := Real.mul_self_sqrt hτ
-  simp only [polyLoop, smul_eq_mul, mul_one]
-  have : (1 + Real.sqrt τ) * (1 + Real.sqrt τ) * (1 - Real.sqrt τ) * (1 - Real.sqrt τ)
-      = (1 - Real.sqrt τ * Real.sqrt τ) ^ 2 := by ring
-  rw [this, hss]
-
-/-- **The naive root-free loop does not produce the bracket.** On `𝔸 = ℝ` with `X = Y = 1`
-(so `[X, Y] = 0`), `τ⁻¹ (polyLoop 1 1 τ - 1) = τ - 2 → -2 ≠ 0`. -/
-theorem polyLoop_naive_not_tangent :
-    ¬ Tendsto (fun τ : ℝ => τ⁻¹ • (polyLoop (1 : ℝ) 1 τ - 1)) (𝓝[>] 0)
-        (𝓝 ((1 : ℝ) * 1 - 1 * 1)) := by
-  intro h
-  have h2 : Tendsto (fun τ : ℝ => τ⁻¹ • (polyLoop (1 : ℝ) 1 τ - 1)) (𝓝[>] 0) (𝓝 (-2)) := by
-    have hc : Tendsto (fun τ : ℝ => τ - 2) (𝓝[>] 0) (𝓝 (-2)) := by
-      have : Tendsto (fun τ : ℝ => τ - 2) (𝓝 0) (𝓝 (0 - 2)) :=
-        (continuous_id.sub continuous_const).tendsto 0
-      simpa using this.mono_left nhdsWithin_le_nhds
-    refine hc.congr' ?_
-    filter_upwards [self_mem_nhdsWithin] with τ hτ
-    have hτ0 : 0 < τ := hτ
-    rw [polyLoop_one_one hτ0.le, smul_eq_mul]
-    field_simp
-    ring
-  have := tendsto_nhds_unique h h2
-  norm_num at this
-
-/-! ## Part III. Truncated power-series calculus modulo `τ⁵` -/
+/-! ## Part II. Truncated power-series calculus modulo `τ⁵` -/
 
 /-- Degree-`≤ 4` polynomial in `τ` with coefficients in `𝔸`. -/
 noncomputable def tpoly (c : ℕ → 𝔸) (τ : ℝ) : 𝔸 := ∑ j ∈ Finset.range 5, τ ^ j • c j
@@ -535,7 +281,7 @@ theorem approx5_exp_lin (u w : 𝔸) :
     _ ≤ τ * ‖u‖ + τ * ‖w‖ := by gcongr
     _ = (‖u‖ + ‖w‖) * τ := by ring
 
-/-! ## Part IV. Chin's positive fourth-order splitting -/
+/-! ## Part III. Chin's positive fourth-order splitting -/
 
 /-- The double commutator `[V, [T, V]]`. -/
 def dcomm (T V : 𝔸) : 𝔸 := V * (T * V - V * T) - (T * V - V * T) * V

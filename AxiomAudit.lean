@@ -10,7 +10,7 @@ standard axioms `propext`, `Classical.choice` and `Quot.sound`. Run with
     lake env lean AxiomAudit.lean
 -/
 
--- CarnotCommutatorAndChinSplitting (84 declarations)
+-- CarnotCommutatorAndChinSplitting (68 declarations)
 #print axioms ChernoffProductNotes.CarnotChin.Approx5
 #print axioms ChernoffProductNotes.CarnotChin.Instance.Tm
 #print axioms ChernoffProductNotes.CarnotChin.Instance.Tm.eq_1
@@ -37,13 +37,6 @@ standard axioms `propext`, `Classical.choice` and `Quot.sound`. Run with
 #print axioms ChernoffProductNotes.CarnotChin.approx5_range_sum
 #print axioms ChernoffProductNotes.CarnotChin.approx5_smul
 #print axioms ChernoffProductNotes.CarnotChin.approx5_zero
-#print axioms ChernoffProductNotes.CarnotChin.carnotConst
-#print axioms ChernoffProductNotes.CarnotChin.carnotConst.eq_1
-#print axioms ChernoffProductNotes.CarnotChin.carnotConst_nonneg
-#print axioms ChernoffProductNotes.CarnotChin.carnotStep
-#print axioms ChernoffProductNotes.CarnotChin.carnotStep.eq_1
-#print axioms ChernoffProductNotes.CarnotChin.carnot_commutator_step_tangency
-#print axioms ChernoffProductNotes.CarnotChin.carnot_commutator_step_tendsto
 #print axioms ChernoffProductNotes.CarnotChin.chinCoef
 #print axioms ChernoffProductNotes.CarnotChin.chinCoef.eq_1
 #print axioms ChernoffProductNotes.CarnotChin.chinStep
@@ -55,7 +48,6 @@ standard axioms `propext`, `Classical.choice` and `Quot.sound`. Run with
 #print axioms ChernoffProductNotes.CarnotChin.chin_positive_fourth_order_splitting
 #print axioms ChernoffProductNotes.CarnotChin.chin_split_fourth_order
 #print axioms ChernoffProductNotes.CarnotChin.chin_weights_pos
-#print axioms ChernoffProductNotes.CarnotChin.commutator_perturb_identity
 #print axioms ChernoffProductNotes.CarnotChin.dcomm
 #print axioms ChernoffProductNotes.CarnotChin.dcomm.eq_1
 #print axioms ChernoffProductNotes.CarnotChin.ex
@@ -65,21 +57,13 @@ standard axioms `propext`, `Classical.choice` and `Quot.sound`. Run with
 #print axioms ChernoffProductNotes.CarnotChin.ex.eq_4
 #print axioms ChernoffProductNotes.CarnotChin.ex.eq_5
 #print axioms ChernoffProductNotes.CarnotChin.ex.eq_6
-#print axioms ChernoffProductNotes.CarnotChin.exp_mul_exp_neg
 #print axioms ChernoffProductNotes.CarnotChin.exp_sub_partialSum_le
 #print axioms ChernoffProductNotes.CarnotChin.lin
 #print axioms ChernoffProductNotes.CarnotChin.lin.eq_1
 #print axioms ChernoffProductNotes.CarnotChin.lin.eq_2
 #print axioms ChernoffProductNotes.CarnotChin.lin.eq_3
-#print axioms ChernoffProductNotes.CarnotChin.norm_exp_sub_one_le
-#print axioms ChernoffProductNotes.CarnotChin.norm_exp_sub_one_sub_le
 #print axioms ChernoffProductNotes.CarnotChin.norm_thigh_le
 #print axioms ChernoffProductNotes.CarnotChin.norm_tpoly_le
-#print axioms ChernoffProductNotes.CarnotChin.polyLoop
-#print axioms ChernoffProductNotes.CarnotChin.polyLoop.eq_1
-#print axioms ChernoffProductNotes.CarnotChin.polyLoop_atom_identity
-#print axioms ChernoffProductNotes.CarnotChin.polyLoop_naive_not_tangent
-#print axioms ChernoffProductNotes.CarnotChin.polyLoop_one_one
 #print axioms ChernoffProductNotes.CarnotChin.texp
 #print axioms ChernoffProductNotes.CarnotChin.texp.eq_1
 #print axioms ChernoffProductNotes.CarnotChin.texp_lin
@@ -96,13 +80,12 @@ standard axioms `propext`, `Classical.choice` and `Quot.sound`. Run with
 #print axioms ChernoffProductNotes.CarnotChin.tunit
 #print axioms ChernoffProductNotes.CarnotChin.tunit.eq_1
 
--- ChernoffPositivityOrderBarrier (21 declarations)
+-- ChernoffPositivityOrderBarrier (20 declarations)
 #print axioms ChernoffProductNotes.ChernoffPositivityBarrier.cPart
 #print axioms ChernoffProductNotes.ChernoffPositivityBarrier.cPart_eq
 #print axioms ChernoffProductNotes.ChernoffPositivityBarrier.eulerPair
 #print axioms ChernoffProductNotes.ChernoffPositivityBarrier.eulerSum
 #print axioms ChernoffProductNotes.ChernoffPositivityBarrier.euler_mixture_not_second_order
-#print axioms ChernoffProductNotes.ChernoffPositivityBarrier.gaussian_hankel_four_det
 #print axioms ChernoffProductNotes.ChernoffPositivityBarrier.mixture_forward_splitting_order_barrier
 #print axioms ChernoffProductNotes.ChernoffPositivityBarrier.mixture_third_order_residual_lower_bound
 #print axioms ChernoffProductNotes.ChernoffPositivityBarrier.one_le_sq_mul_sum_cube
@@ -119,7 +102,7 @@ standard axioms `propext`, `Classical.choice` and `Quot.sound`. Run with
 #print axioms ChernoffProductNotes.ChernoffPositivityBarrier.yPart
 #print axioms ChernoffProductNotes.ChernoffPositivityBarrier.yPart_succ
 
--- LindbladKrausAndAnnealedCayley (81 declarations)
+-- LindbladKrausAndAnnealedCayley (72 declarations)
 #print axioms ChernoffProductNotes.LindbladCayley.annealedCayley
 #print axioms ChernoffProductNotes.LindbladCayley.annealedCayley.eq_1
 #print axioms ChernoffProductNotes.LindbladCayley.annealedCayley_kraus_complete
@@ -127,8 +110,6 @@ standard axioms `propext`, `Classical.choice` and `Quot.sound`. Run with
 #print axioms ChernoffProductNotes.LindbladCayley.annealedCayley_unital
 #print axioms ChernoffProductNotes.LindbladCayley.annealed_rademacher_cayley_even_cancellation
 #print axioms ChernoffProductNotes.LindbladCayley.annealed_rademacher_cayley_to_gksl
-#print axioms ChernoffProductNotes.LindbladCayley.berezin_shubin_tau_quantization_poly
-#print axioms ChernoffProductNotes.LindbladCayley.berezin_shubin_tau_quantization_potential
 #print axioms ChernoffProductNotes.LindbladCayley.cayley
 #print axioms ChernoffProductNotes.LindbladCayley.cayleyMain
 #print axioms ChernoffProductNotes.LindbladCayley.cayleyMain.eq_1
@@ -181,11 +162,6 @@ standard axioms `propext`, `Classical.choice` and `Quot.sound`. Run with
 #print axioms ChernoffProductNotes.LindbladCayley.norm_ofReal_smul
 #print axioms ChernoffProductNotes.LindbladCayley.norm_one_le
 #print axioms ChernoffProductNotes.LindbladCayley.one_add_mul_cayleyRes
-#print axioms ChernoffProductNotes.LindbladCayley.polyMomentum
-#print axioms ChernoffProductNotes.LindbladCayley.polyMomentum.eq_1
-#print axioms ChernoffProductNotes.LindbladCayley.polyMomentum_commutator
-#print axioms ChernoffProductNotes.LindbladCayley.polyMul
-#print axioms ChernoffProductNotes.LindbladCayley.polyMul.eq_1
 #print axioms ChernoffProductNotes.LindbladCayley.rationalChannel
 #print axioms ChernoffProductNotes.LindbladCayley.rationalChannel_defect
 #print axioms ChernoffProductNotes.LindbladCayley.resolventArg
@@ -199,14 +175,13 @@ standard axioms `propext`, `Classical.choice` and `Quot.sound`. Run with
 #print axioms ChernoffProductNotes.LindbladCayley.star_ofReal_smul
 #print axioms ChernoffProductNotes.LindbladCayley.sum_star_krausJump
 #print axioms ChernoffProductNotes.LindbladCayley.two_tau_gkslGen
-#print axioms ChernoffProductNotes.LindbladCayley.weyl_potential_ne_zero
-#print axioms ChernoffProductNotes.LindbladCayley.weyl_quantization_potential
 
--- PositivityMixtureStrangSharpnessAndLindbladBarrier (108 declarations)
+-- PositivityMixtureStrangSharpnessAndLindbladBarrier (121 declarations)
 #print axioms ChernoffProductNotes.PositivityMixtureSharp.Dq
 #print axioms ChernoffProductNotes.PositivityMixtureSharp.Dq.eq_1
 #print axioms ChernoffProductNotes.PositivityMixtureSharp.Hq
 #print axioms ChernoffProductNotes.PositivityMixtureSharp.Hq.eq_1
+#print axioms ChernoffProductNotes.PositivityMixtureSharp.Hq_Dq_products_linearIndependent
 #print axioms ChernoffProductNotes.PositivityMixtureSharp.activeCount
 #print axioms ChernoffProductNotes.PositivityMixtureSharp.activeCount.eq_1
 #print axioms ChernoffProductNotes.PositivityMixtureSharp.activeCount_ne_zero
@@ -256,12 +231,22 @@ standard axioms `propext`, `Classical.choice` and `Quot.sound`. Run with
 #print axioms ChernoffProductNotes.PositivityMixtureSharp.g_comm
 #print axioms ChernoffProductNotes.PositivityMixtureSharp.g_mixed
 #print axioms ChernoffProductNotes.PositivityMixtureSharp.kFoldStrang_thirdDefect
+#print axioms ChernoffProductNotes.PositivityMixtureSharp.l0_AAB
+#print axioms ChernoffProductNotes.PositivityMixtureSharp.l0_ABB
+#print axioms ChernoffProductNotes.PositivityMixtureSharp.l0_comm
+#print axioms ChernoffProductNotes.PositivityMixtureSharp.l0_mixed
+#print axioms ChernoffProductNotes.PositivityMixtureSharp.lFun0
+#print axioms ChernoffProductNotes.PositivityMixtureSharp.lFun0_add
+#print axioms ChernoffProductNotes.PositivityMixtureSharp.lFun0_smul
 #print axioms ChernoffProductNotes.PositivityMixtureSharp.leftHalf
 #print axioms ChernoffProductNotes.PositivityMixtureSharp.leftHalf.eq_1
 #print axioms ChernoffProductNotes.PositivityMixtureSharp.leftHalf_add_rightHalf
 #print axioms ChernoffProductNotes.PositivityMixtureSharp.lowering
 #print axioms ChernoffProductNotes.PositivityMixtureSharp.lowering.eq_1
 #print axioms ChernoffProductNotes.PositivityMixtureSharp.mixture_thirdDefect_eq_residuals
+#print axioms ChernoffProductNotes.PositivityMixtureSharp.pFun
+#print axioms ChernoffProductNotes.PositivityMixtureSharp.pFun_smul
+#print axioms ChernoffProductNotes.PositivityMixtureSharp.p_comm
 #print axioms ChernoffProductNotes.PositivityMixtureSharp.pauliX
 #print axioms ChernoffProductNotes.PositivityMixtureSharp.pauliX.eq_1
 #print axioms ChernoffProductNotes.PositivityMixtureSharp.pauliY
@@ -270,12 +255,14 @@ standard axioms `propext`, `Classical.choice` and `Quot.sound`. Run with
 #print axioms ChernoffProductNotes.PositivityMixtureSharp.pauliZ.eq_1
 #print axioms ChernoffProductNotes.PositivityMixtureSharp.qubit_gksl_mixture_word_residual_lower_bound
 #print axioms ChernoffProductNotes.PositivityMixtureSharp.qubit_word_residual_identity
+#print axioms ChernoffProductNotes.PositivityMixtureSharp.qubit_word_residual_identity_l0
 #print axioms ChernoffProductNotes.PositivityMixtureSharp.rabi
 #print axioms ChernoffProductNotes.PositivityMixtureSharp.rabi.eq_1
 #print axioms ChernoffProductNotes.PositivityMixtureSharp.raising
 #print axioms ChernoffProductNotes.PositivityMixtureSharp.raising.eq_1
 #print axioms ChernoffProductNotes.PositivityMixtureSharp.rho0
 #print axioms ChernoffProductNotes.PositivityMixtureSharp.rho0.eq_1
+#print axioms ChernoffProductNotes.PositivityMixtureSharp.rho0_isHermitian
 #print axioms ChernoffProductNotes.PositivityMixtureSharp.rho0_mul_self
 #print axioms ChernoffProductNotes.PositivityMixtureSharp.rho0_trace
 #print axioms ChernoffProductNotes.PositivityMixtureSharp.rightHalf

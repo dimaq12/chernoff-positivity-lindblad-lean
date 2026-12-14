@@ -32,12 +32,17 @@ three numbers `c(AB) − 1/2`, `c(AAB) − 1/6`, `c(ABB) − 1/6` (`secondWordSu
 
 For the qubit generator `ℒ = ℋ + 𝒟` with Rabi drive `ℋρ = −(i/4)[σₓ, ρ]` and amplitude damping
 `𝒟ρ = 4(σ₋ρσ₊ − ½{σ₊σ₋, ρ})` in Bloch coordinates (`bloch_rabi`, `bloch_decay`) and the pure state
-`ρ₀` with Bloch vector `(2/3, 2/3, 1/3)`, the linear functional `g(u) = −u_y + 2u_z` satisfies
+`ρ₀` with Bloch coordinates `uₖ = tr(σₖρ₀)/2 = (1/2, 1/3, 1/3, 1/6)` (`v0`), the linear functional `g(u) = −u_y + 2u_z` satisfies
 `g(R₃) + 2 g(R₂) = (5/6) · ⟨thirdDefect⟩` for the averaged word residuals `R₂, R₃` of every convex
 mixture of compositions of `e^{aτℋ}` (`a` real) and `e^{bτ𝒟}` (`b ≥ 0`); hence
 `|g(R₃)| + 2|g(R₂)| ≥ 5/(72 k²)` (`qubit_gksl_mixture_word_residual_lower_bound`). The identification
 of the word sums with Taylor coefficients of the product of exponentials, and the resulting
-`τ³` lower bound for small `τ`, are not formalized here.
+`τ³` lower bounds for small `τ`, are not formalized here. A second functional pair
+`ℓ₀(u) = −2u_y + 7u_z`, `p(u) = (3/4)u_y + (3/8)u_z` satisfies `ℓ₀(R₂) = 0` and
+`ℓ₀(R₃) + p(R₂)/4 = (8/3) · thirdDefect` (`qubit_word_residual_identity_l0`); it is the algebraic
+input of the lower bound that is uniform in the Hamiltonian steps. The products `Ĥ², D̂², ĤD̂, D̂Ĥ`
+are linearly independent (`Hq_Dq_products_linearIndependent`), and `ρ₀` is Hermitian
+(`rho0_isHermitian`).
 -/
 
 open Finset BigOperators
@@ -394,8 +399,10 @@ theorem mixture_thirdDefect_eq_residuals (K m : ℕ) (w : ℕ → ℝ) (a b : �
 and at most `k` active slots each, with weights `wᵣ ≥ 0`, `∑ wᵣ = 1`. Then the averaged defect is
 at least `1/(12k²)`, and so is the weighted sum of absolute averaged word residuals. -/
 theorem convex_mixture_sharp_k_step_barrier (K m k : ℕ) (w : ℕ → ℝ) (a b : ℕ → ℕ → ℝ)
-    (hw : ∀ r, 0 ≤ w r) (hw1 : ∑ r ∈ range K, w r = 1) (hb : ∀ r i, 0 ≤ b r i)
-    (ha1 : ∀ r, ∑ i ∈ range m, a r i = 1) (hb1 : ∀ r, ∑ i ∈ range m, b r i = 1)
+    (hw : ∀ r ∈ range K, 0 ≤ w r) (hw1 : ∑ r ∈ range K, w r = 1)
+    (hb : ∀ r ∈ range K, ∀ i, 0 ≤ b r i)
+    (ha1 : ∀ r ∈ range K, ∑ i ∈ range m, a r i = 1)
+    (hb1 : ∀ r ∈ range K, ∑ i ∈ range m, b r i = 1)
     (hk : ∀ r ∈ range K, activeCount m (b r) ≤ k) :
     1 / (12 * (k : ℝ) ^ 2) ≤ ∑ r ∈ range K, w r * thirdDefect m (a r) (b r) ∧
       1 / (12 * (k : ℝ) ^ 2)
@@ -406,8 +413,8 @@ theorem convex_mixture_sharp_k_step_barrier (K m k : ℕ) (w : ℕ → ℝ) (a b
     calc 1 / (12 * (k : ℝ) ^ 2) = ∑ r ∈ range K, w r * (1 / (12 * (k : ℝ) ^ 2)) := by
           rw [← Finset.sum_mul, hw1, one_mul]
       _ ≤ _ := Finset.sum_le_sum fun r hr => mul_le_mul_of_nonneg_left
-          (thirdDefect_ge_inv_of_activeCount_le m k (a r) (b r) (hb r) (ha1 r) (hb1 r)
-            (hk r hr)) (hw r)
+          (thirdDefect_ge_inv_of_activeCount_le m k (a r) (b r) (hb r hr) (ha1 r hr) (hb1 r hr)
+            (hk r hr)) (hw r hr)
   refine ⟨h1, ?_⟩
   rw [mixture_thirdDefect_eq_residuals K m w a b hw1] at h1
   have := abs_nonneg (∑ r ∈ range K, w r * ∑ i ∈ range m, b r i * cPart (a r) i - 1 / 2)
@@ -421,8 +428,10 @@ theorem convex_mixture_sharp_k_step_barrier (K m k : ℕ) (w : ℕ → ℝ) (a b
 component with positive weight has exactly `k` active slots and is a `k`-fold Strang
 composition in the sense of `thirdDefect_eq_iff_kFoldStrang`. -/
 theorem convex_mixture_eq_iff (K m k : ℕ) (w : ℕ → ℝ) (a b : ℕ → ℕ → ℝ)
-    (hw : ∀ r, 0 ≤ w r) (hw1 : ∑ r ∈ range K, w r = 1) (hb : ∀ r i, 0 ≤ b r i)
-    (ha1 : ∀ r, ∑ i ∈ range m, a r i = 1) (hb1 : ∀ r, ∑ i ∈ range m, b r i = 1)
+    (hw : ∀ r ∈ range K, 0 ≤ w r) (hw1 : ∑ r ∈ range K, w r = 1)
+    (hb : ∀ r ∈ range K, ∀ i, 0 ≤ b r i)
+    (ha1 : ∀ r ∈ range K, ∑ i ∈ range m, a r i = 1)
+    (hb1 : ∀ r ∈ range K, ∑ i ∈ range m, b r i = 1)
     (hk : ∀ r ∈ range K, activeCount m (b r) ≤ k) :
     ∑ r ∈ range K, w r * thirdDefect m (a r) (b r) = 1 / (12 * (k : ℝ) ^ 2) ↔
       ∀ r ∈ range K, w r ≠ 0 →
@@ -430,12 +439,12 @@ theorem convex_mixture_eq_iff (K m k : ℕ) (w : ℕ → ℝ) (a b : ℕ → ℕ
           b r i = 1 / k ∧ cPart (a r) i = (2 * activeCount i (b r) + 1) / (2 * k) := by
   set c : ℝ := 1 / (12 * (k : ℝ) ^ 2)
   have hge : ∀ r ∈ range K, c ≤ thirdDefect m (a r) (b r) := fun r hr =>
-    thirdDefect_ge_inv_of_activeCount_le m k (a r) (b r) (hb r) (ha1 r) (hb1 r) (hk r hr)
+    thirdDefect_ge_inv_of_activeCount_le m k (a r) (b r) (hb r hr) (ha1 r hr) (hb1 r hr) (hk r hr)
   have hsplit : ∑ r ∈ range K, w r * thirdDefect m (a r) (b r) - c
       = ∑ r ∈ range K, w r * (thirdDefect m (a r) (b r) - c) := by
     simp only [mul_sub, Finset.sum_sub_distrib, ← Finset.sum_mul, hw1, one_mul]
   have hnn : ∀ r ∈ range K, 0 ≤ w r * (thirdDefect m (a r) (b r) - c) := fun r hr =>
-    mul_nonneg (hw r) (by linarith [hge r hr])
+    mul_nonneg (hw r hr) (by linarith [hge r hr])
   constructor
   · intro hE r hr hwr
     have hz : ∑ r ∈ range K, w r * (thirdDefect m (a r) (b r) - c) = 0 := by
@@ -445,8 +454,8 @@ theorem convex_mixture_eq_iff (K m k : ℕ) (w : ℕ → ℝ) (a b : ℕ → ℕ
       rcases mul_eq_zero.mp h0 with h | h
       · exact absurd h hwr
       · linarith
-    have hn := activeCount_ne_zero m (b r) (hb r) (hb1 r)
-    have hlow := thirdDefect_ge_inv_activeCount m (a r) (b r) (hb r) (ha1 r) (hb1 r)
+    have hn := activeCount_ne_zero m (b r) (hb r hr) (hb1 r hr)
+    have hlow := thirdDefect_ge_inv_activeCount m (a r) (b r) (hb r hr) (ha1 r hr) (hb1 r hr)
     have hAk : activeCount m (b r) = k := by
       by_contra hne
       have hlt : activeCount m (b r) < k := lt_of_le_of_ne (hk r hr) hne
@@ -457,7 +466,7 @@ theorem convex_mixture_eq_iff (K m k : ℕ) (w : ℕ → ℝ) (a b : ℕ → ℕ
         nlinarith
       linarith
     refine ⟨hAk, ?_⟩
-    have := (thirdDefect_eq_iff_kFoldStrang m (a r) (b r) (hb r) (ha1 r) (hb1 r)).mp
+    have := (thirdDefect_eq_iff_kFoldStrang m (a r) (b r) (hb r hr) (ha1 r hr) (hb1 r hr)).mp
       (by rw [hAk]; exact hT)
     rw [hAk] at this
     exact this
@@ -467,7 +476,7 @@ theorem convex_mixture_eq_iff (K m k : ℕ) (w : ℕ → ℝ) (a b : ℕ → ℕ
       by_cases hwr : w r = 0
       · rw [hwr, zero_mul]
       · obtain ⟨hAk, hcond⟩ := hc r hr hwr
-        have := (thirdDefect_eq_iff_kFoldStrang m (a r) (b r) (hb r) (ha1 r) (hb1 r)).mpr
+        have := (thirdDefect_eq_iff_kFoldStrang m (a r) (b r) (hb r hr) (ha1 r hr) (hb1 r hr)).mpr
           (by rw [hAk]; exact hcond)
         rw [hAk] at this
         rw [this, sub_self, mul_zero]
@@ -654,6 +663,16 @@ theorem rho0_trace : trace rho0 = 1 := by
   simp [pauliX, pauliY, pauliZ]
   first | done | (apply Complex.ext <;> simp <;> ring)
 
+/-- `ρ₀` is Hermitian, so (with `rho0_trace` and `rho0_mul_self`) it is a rank-one projection,
+that is, a pure state. -/
+theorem rho0_isHermitian : rho0.IsHermitian := by
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+  · simp only [rho0, Matrix.conjTranspose_apply, Matrix.smul_apply, Matrix.add_apply,
+      Matrix.one_apply, smul_eq_mul]
+    simp [pauliX, pauliY, pauliZ]
+    first | done | (apply Complex.ext <;> simp <;> ring)
+
 theorem rho0_mul_self : rho0 * rho0 = rho0 := by
   ext i j
   fin_cases i <;> fin_cases j <;>
@@ -753,9 +772,10 @@ mixture against `e^{τ(ℋ+𝒟)}`, applied to `ρ₀`. Then `g(R₃) + 2g(R₂)
 `|g(R₃)| + 2|g(R₂)| ≥ 5/(72k²)`; for mixtures satisfying the second-order condition `R₂ = 0`,
 `|g(R₃)| ≥ 5/(72k²)`. -/
 theorem qubit_gksl_mixture_word_residual_lower_bound (K m k : ℕ) (w : ℕ → ℝ)
-    (a b : ℕ → ℕ → ℝ) (hw : ∀ r, 0 ≤ w r) (hw1 : ∑ r ∈ range K, w r = 1)
-    (hb : ∀ r i, 0 ≤ b r i)
-    (ha1 : ∀ r, ∑ i ∈ range m, a r i = 1) (hb1 : ∀ r, ∑ i ∈ range m, b r i = 1)
+    (a b : ℕ → ℕ → ℝ) (hw : ∀ r ∈ range K, 0 ≤ w r) (hw1 : ∑ r ∈ range K, w r = 1)
+    (hb : ∀ r ∈ range K, ∀ i, 0 ≤ b r i)
+    (ha1 : ∀ r ∈ range K, ∑ i ∈ range m, a r i = 1)
+    (hb1 : ∀ r ∈ range K, ∑ i ∈ range m, b r i = 1)
     (hk : ∀ r ∈ range K, activeCount m (b r) ≤ k) :
     let R2 := (∑ r ∈ range K, w r • secondWordSum m (a r) (b r) Hq Dq
       - (1 / 2 : ℝ) • ((Hq + Dq) * (Hq + Dq))) *ᵥ v0
@@ -777,8 +797,8 @@ theorem qubit_gksl_mixture_word_residual_lower_bound (K m k : ℕ) (w : ℕ → 
     simp only [R2]; rw [hsplit, gFun_mulVec_sum]
   have hid : gFun R3 + 2 * gFun R2 = 5 / 6 * ∑ r ∈ range K, w r * thirdDefect m (a r) (b r) := by
     rw [hR3, hR2, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib]
-    refine Finset.sum_congr rfl fun r _ => ?_
-    have h := qubit_word_residual_identity m (a r) (b r) (ha1 r) (hb1 r)
+    refine Finset.sum_congr rfl fun r hr => ?_
+    have h := qubit_word_residual_identity m (a r) (b r) (ha1 r hr) (hb1 r hr)
     linear_combination w r * h
   have hlow := (convex_mixture_sharp_k_step_barrier K m k w a b hw hw1 hb ha1 hb1 hk).1
   have hbound : 5 / (72 * (k : ℝ) ^ 2) ≤ gFun R3 + 2 * gFun R2 := by
@@ -796,6 +816,74 @@ theorem qubit_gksl_mixture_word_residual_lower_bound (K m k : ℕ) (w : ℕ → 
     have : gFun R2 = 0 := by rw [h0]; simp [gFun]
     rw [this] at hbound
     linarith [le_abs_self (gFun R3)]
+
+/-! ### Linear independence of the second-order products and a second test functional -/
+
+/-- **The four products `Ĥ², D̂², ĤD̂, D̂Ĥ` are linearly independent** in `ℝ^{4×4}`. Hence a mixture
+whose operator-level second-order Taylor coefficient matches `(Ĥ + D̂)²/2` has averaged squared
+step sums equal to `1` (used in the normalization remark of the paper). -/
+theorem Hq_Dq_products_linearIndependent (α β γ δ : ℝ)
+    (h : α • (Hq * Hq) + β • (Dq * Dq) + γ • (Hq * Dq) + δ • (Dq * Hq) = 0) :
+    α = 0 ∧ β = 0 ∧ γ = 0 ∧ δ = 0 := by
+  have e11 := congrFun (congrFun h 1) 1
+  have e20 := congrFun (congrFun h 2) 0
+  have e23 := congrFun (congrFun h 2) 3
+  have e22 := congrFun (congrFun h 2) 2
+  simp [Hq, Dq, Matrix.mul_apply, Fin.sum_univ_four] at e11 e20 e23 e22
+  refine ⟨by linarith, by linarith, by linarith, by linarith⟩
+
+/-- The functional `ℓ₀(u) = −2u_y + 7u_z`, which annihilates `[Ĥ, D̂]u₀`. -/
+def lFun0 (u : Fin 4 → ℝ) : ℝ := -2 * u 2 + 7 * u 3
+
+/-- The functional `p(u) = (3/4)u_y + (3/8)u_z`, with `p([Ĥ, D̂]u₀) = 1`. -/
+noncomputable def pFun (u : Fin 4 → ℝ) : ℝ := 3 / 4 * u 2 + 3 / 8 * u 3
+
+theorem lFun0_add (u v : Fin 4 → ℝ) : lFun0 (u + v) = lFun0 u + lFun0 v := by
+  simp only [lFun0, Pi.add_apply]; ring
+
+theorem lFun0_smul (s : ℝ) (u : Fin 4 → ℝ) : lFun0 (s • u) = s * lFun0 u := by
+  simp only [lFun0, Pi.smul_apply, smul_eq_mul]; ring
+
+theorem pFun_smul (s : ℝ) (u : Fin 4 → ℝ) : pFun (s • u) = s * pFun u := by
+  simp only [pFun, Pi.smul_apply, smul_eq_mul]; ring
+
+theorem l0_comm : lFun0 ((Hq * Dq - Dq * Hq) *ᵥ v0) = 0 := by
+  rw [vecX]; simp [lFun0]; norm_num
+
+theorem p_comm : pFun ((Hq * Dq - Dq * Hq) *ᵥ v0) = 1 := by
+  rw [vecX]; simp [pFun]; norm_num
+
+theorem l0_AAB :
+    lFun0 ((Hq * Hq * Dq - (2 : ℝ) • (Hq * Dq * Hq) + Dq * Hq * Hq) *ᵥ v0) = 16 / 3 := by
+  rw [vecY]; simp [lFun0]; norm_num
+
+theorem l0_ABB :
+    lFun0 ((Hq * Dq * Dq - (2 : ℝ) • (Dq * Hq * Dq) + Dq * Dq * Hq) *ᵥ v0) = 16 / 3 := by
+  rw [vecZ]; simp [lFun0]; norm_num
+
+theorem l0_mixed :
+    lFun0 ((Hq * Dq * Hq - Dq * Hq * Hq + Dq * Hq * Dq - Dq * Dq * Hq) *ᵥ v0) = -67 / 12 := by
+  rw [vecW]; simp [lFun0]; norm_num
+
+/-- **Second qubit identity.** For a normalized composition, with `R₂, R₃` the second- and
+third-order word residuals applied to `ρ₀`: `ℓ₀(R₂) = 0` and `ℓ₀(R₃) + p(R₂)/4 = (8/3)·thirdDefect`.
+Thus the `τ`-dependent functional `ℓ₀ + (τ/4)p` sends `τ²R₂ + τ³R₃` to `(8/3)τ³·thirdDefect` up to
+a term `(τ⁴/4)p(R₃)`. -/
+theorem qubit_word_residual_identity_l0 (m : ℕ) (a b : ℕ → ℝ) (ha1 : ∑ i ∈ range m, a i = 1)
+    (hb1 : ∑ i ∈ range m, b i = 1) :
+    lFun0 ((secondWordSum m a b Hq Dq - (1 / 2 : ℝ) • ((Hq + Dq) * (Hq + Dq))) *ᵥ v0) = 0 ∧
+      lFun0 ((thirdWordSum m a b Hq Dq
+          - (1 / 6 : ℝ) • ((Hq + Dq) * (Hq + Dq) * (Hq + Dq))) *ᵥ v0)
+        + 1 / 4 * pFun ((secondWordSum m a b Hq Dq
+          - (1 / 2 : ℝ) • ((Hq + Dq) * (Hq + Dq))) *ᵥ v0)
+        = 8 / 3 * thirdDefect m a b := by
+  rw [secondWordSum_sub m a b Hq Dq hb1, thirdWordSum_sub m a b Hq Dq ha1 hb1]
+  refine ⟨?_, ?_⟩
+  · rw [Matrix.smul_mulVec, lFun0_smul, l0_comm, mul_zero]
+  · rw [Matrix.add_mulVec, Matrix.add_mulVec, lFun0_add, lFun0_add, Matrix.smul_mulVec,
+      Matrix.smul_mulVec, Matrix.smul_mulVec, Matrix.smul_mulVec, lFun0_smul, lFun0_smul,
+      lFun0_smul, pFun_smul, l0_AAB, l0_ABB, l0_mixed, p_comm, thirdDefect_eq_word_residuals]
+    ring
 
 end Qubit
 

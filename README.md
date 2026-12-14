@@ -33,16 +33,19 @@ averaged residuals are detected by an explicit state and functional.
 | staircase identity for $\Delta$ | `ChernoffProductNotes.ChernoffPositivityBarrier.thirdDefect_eq_sum_stairIntegral` |
 | weaker bound $1/(12m^2)$ in the number $m$ of slots | `ChernoffProductNotes.ChernoffPositivityBarrier.thirdDefect_ge_inv` |
 | illustration: Chin's fourth-order commutator-corrected splitting | `ChernoffProductNotes.CarnotChin.chin_positive_fourth_order_splitting` |
-| illustration: Kraus completeness of a rational Lindblad channel | `ChernoffProductNotes.LindbladCayley.lindblad_kraus_completeness` |
+| illustration: Kraus completeness identity $\sum K^*K = 1$ for a rational Lindblad Kraus map | `ChernoffProductNotes.LindbladCayley.lindblad_kraus_completeness` |
 
 Declarations are given by their full names; the appendix of the paper maps every formalised
 statement to its declaration. The algebraic part of the results is formalised: the cubic identity,
-the sharp bound, the equality case, the mixture theorem and the qubit coefficient identity. Proved
-in the paper only: the identification of the word sums with the Taylor coefficients of products of
-exponentials, the remainder estimate and the resulting trace-norm lower bound
-$\sqrt2\,\tau^3/(108k^2)$ for the qubit (valid for $0 < \tau \le 1/(20k^2\Lambda^4)$, where
-$\Lambda$ depends on the total Hamiltonian time), the general nondegeneracy statement, and the
-extension to infinite mixtures.
+the sharp bound, the equality case, the mixture theorem, the qubit coefficient identity, the second
+qubit identity (`qubit_word_residual_identity_l0`) and the linear independence of $\hat H^2$,
+$\hat D^2$, $\hat H\hat D$, $\hat D\hat H$ (`Hq_Dq_products_linearIndependent`). Proved in the paper
+only: the identification of the word sums with the Taylor coefficients of products of exponentials,
+the remainder estimates and the resulting trace-norm lower bounds $\tau^3/(54k^2)$ for the qubit (for
+$0<\tau\le1/(20k^2\Lambda^4)$, $\Lambda$ depending on the Hamiltonian time of the components with
+positive weight) and $\tau^3/(36k^2)$ (for $0<\tau\le c/k^2$, uniform in the Hamiltonian steps, via
+the interaction picture), the general nondegeneracy statement, and the extension to infinite
+mixtures.
 
 ## Building
 
@@ -58,7 +61,7 @@ The axiom audit prints the axioms of every public theorem and definition of the 
 lake env lean AxiomAudit.lean
 ```
 
-All 294 entries depend at most on the standard axioms `propext`, `Classical.choice` and
+All 281 entries depend at most on the standard axioms `propext`, `Classical.choice` and
 `Quot.sound`; there is no `sorry` and no use of `native_decide` (`Lean.ofReduceBool`).
 
 ## Contents
