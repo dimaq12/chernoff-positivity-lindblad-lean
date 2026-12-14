@@ -3,7 +3,7 @@
 Author: Dmitry Serikov (dmitry.serikoff@gmail.com) · Repository: https://github.com/dimaq12/chernoff-positivity-lindblad-lean
 
 Lean 4 formalisation accompanying the paper
-[*A sharp order barrier for convex mixtures of positive splittings, with a qubit Lindblad example*](paper/positivity_mixture_barrier_lindblad.pdf).
+[*A sharp order barrier for convex mixtures of positive splittings, with a qubit Lindblad example*](paper/positivity_mixture_barrier_lindblad.pdf) ([Russian edition](paper/positivity_mixture_barrier_lindblad_ru.pdf)).
 
 A composition $S(\tau) = e^{a_0\tau A}e^{b_0\tau B} \cdots e^{a_{m-1}\tau A}e^{b_{m-1}\tau B}$ with
 $\sum_i a_i = \sum_i b_i = 1$ and all $b_i \ge 0$ cannot approximate $e^{\tau(A+B)}$ to order three
@@ -71,7 +71,7 @@ All 281 entries depend at most on the standard axioms `propext`, `Classical.choi
 | `ChernoffProductNotes/` | Lean 4 library, 4 modules (namespace `ChernoffProductNotes`) |
 | `ChernoffProductNotes.lean` | root file importing all modules |
 | `AxiomAudit.lean` | `#print axioms` for every public declaration |
-| `paper/positivity_mixture_barrier_lindblad.tex`, `.pdf` | the paper (with `positivity_refs.bib`) |
+| `paper/positivity_mixture_barrier_lindblad.tex`, `.pdf` (`_ru.tex`, `_ru.pdf`) | the paper, English and Russian editions (with `positivity_refs.bib`) |
 
 The modules are the minimal set closed under `import` containing the modules cited in the
 paper.
