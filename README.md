@@ -7,9 +7,9 @@ Lean 4 formalisation accompanying the paper
 
 A composition $S(\tau) = e^{a_0\tau A}e^{b_0\tau B} \cdots e^{a_{m-1}\tau A}e^{b_{m-1}\tau B}$ with
 $\sum_i a_i = \sum_i b_i = 1$ and all $b_i \ge 0$ cannot approximate $e^{\tau(A+B)}$ to order three
-(Sheng, Suzuki, Goldman–Kaper, Blanes–Casas). The corresponding statement for convex mixtures
-$\sum_r w_r S_r(\tau)$ is often justified by the single-composition theorem, although averaging can
-raise the order. The cubic functional $\Delta$ of Blanes and Casas is affine in the word coefficients
+(Sheng, Suzuki, Goldman–Kaper, Blanes–Casas). For convex mixtures
+$\sum_r w_r S_r(\tau)$ with all coefficients and weights positive the barrier is also due to Sheng (1989);
+here the $a_i$ are arbitrary real numbers and the bound is quantitative and sharp. The cubic functional $\Delta$ of Blanes and Casas is affine in the word coefficients
 of a composition, so it can be averaged over a mixture. If every composition in the mixture is
 normalised, has at most $k$ slots with $b_i > 0$ and arbitrary real $a_i$, then the averaged defect is
 at least $1/(12k^2)$, with equality exactly when every component of positive weight is, after merging
@@ -29,7 +29,7 @@ averaged residuals are detected by an explicit state and functional.
 | convex mixtures: averaged defect $\ge 1/(12k^2)$ | `ChernoffProductNotes.PositivityMixtureSharp.convex_mixture_sharp_k_step_barrier` |
 | convex mixtures: equality case | `ChernoffProductNotes.PositivityMixtureSharp.convex_mixture_eq_iff` |
 | qubit: residual identity | `ChernoffProductNotes.PositivityMixtureSharp.qubit_word_residual_identity` |
-| qubit: $|g(R_3u_0)| + 2|g(R_2u_0)| \ge 5/(72k^2)$ | `ChernoffProductNotes.PositivityMixtureSharp.qubit_gksl_mixture_word_residual_lower_bound` |
+| qubit: $\lvert g(R_3u_0)\rvert + 2\lvert g(R_2u_0)\rvert \ge 5/(72k^2)$ | `ChernoffProductNotes.PositivityMixtureSharp.qubit_gksl_mixture_word_residual_lower_bound` |
 | staircase identity for $\Delta$ | `ChernoffProductNotes.ChernoffPositivityBarrier.thirdDefect_eq_sum_stairIntegral` |
 | weaker bound $1/(12m^2)$ in the number $m$ of slots | `ChernoffProductNotes.ChernoffPositivityBarrier.thirdDefect_ge_inv` |
 | illustration: Chin's fourth-order commutator-corrected splitting | `ChernoffProductNotes.CarnotChin.chin_positive_fourth_order_splitting` |
